@@ -3,6 +3,9 @@ package net.joellithgow.distance;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.joellithgow.distance.config.DistanceConfig;
+import net.joellithgow.distance.events.DistanceEventManager;
+import net.joellithgow.distance.events.types.MilestoneWarningEvent;
+import net.joellithgow.distance.events.types.WandererTaleEvent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -25,6 +28,9 @@ import net.minecraft.world.Heightmap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 /**
  * Main mod class for "He's Going the Distance"
  *
@@ -36,6 +42,7 @@ public class GoingTheDistance implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	private static DistanceConfig config;
+	private static DistanceEventManager eventManager;
 	private static int tickCounter = 0;
 
 	@Override
@@ -51,7 +58,21 @@ public class GoingTheDistance implements ModInitializer {
 		LOGGER.info("Damage multiplier per tier: {}", config.getDamageMultiplierPerTier());
 		LOGGER.info("Spawn rate multiplier per tier: {}", config.getSpawnRateMultiplierPerTier());
 
-		// Register tick event for extra spawns
+		// Initialize event manager
+		Path eventDataPath = Paths.get("config", MOD_ID, "event_data");
+		eventManager = new DistanceEventManager(eventDataPath);
+
+		// Register milestone warning events
+		for (MilestoneWarningEvent event : MilestoneWarningEvent.createAll()) {
+			eventManager.registerEvent(event);
+		}
+
+		// Register wanderer tale event
+		eventManager.registerEvent(new WandererTaleEvent());
+
+		LOGGER.info("Registered {} distance events", 6); // 5 milestones + 1 wanderer tale
+
+		// Register tick event for extra spawns and event checking
 		ServerTickEvents.END_WORLD_TICK.register(GoingTheDistance::onWorldTick);
 	}
 
@@ -65,6 +86,9 @@ public class GoingTheDistance implements ModInitializer {
 
 		// Spawn extra mobs around each player based on their distance from spawn
 		for (ServerPlayerEntity player : world.getPlayers()) {
+			// Check distance events for this player
+			eventManager.checkEvents(player, world);
+
 			BlockPos playerPos = player.getBlockPos();
 			BlockPos spawnPos = world.getSpawnPos();
 
