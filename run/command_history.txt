@@ -1,3 +1,4 @@
 /time set night
 /tp 10000 10000 10
 /tp 10000 150 10000
+/time set day
