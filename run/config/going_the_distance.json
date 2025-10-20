@@ -1,0 +1,9 @@
+{
+  "baseDistance": 500.0,
+  "healthMultiplierPerTier": 0.5,
+  "damageMultiplierPerTier": 0.3,
+  "spawnRateMultiplierPerTier": 0.8,
+  "maxHealthMultiplier": 20.0,
+  "maxDamageMultiplier": 10.0,
+  "maxSpawnRateMultiplier": 50.0
+}

@@ -1,0 +1,249 @@
+================================================================================
+   HE'S GOING THE DISTANCE - FABRIC 1.21.4 MOD
+   Complete Project Summary
+================================================================================
+
+MOD INFORMATION
+---------------
+Name: He's Going the Distance
+Mod ID: going_the_distance
+Version: 1.0.0
+Minecraft Version: 1.21.4
+Fabric Loader: 0.16.9+
+Fabric API: 0.112.0+1.21.4
+
+DESCRIPTION
+-----------
+This mod makes the game progressively harder the farther you travel from world
+spawn (0, 0). Distance is calculated only in the XZ plane (horizontal), so
+vertical position doesn't affect difficulty.
+
+The difficulty scaling is AGGRESSIVE - every 500 blocks increases the tier by 1,
+and each tier significantly increases mob strength and spawn rates.
+
+DIFFICULTY SCALING SYSTEM
+--------------------------
+Distance Tiers:
+  - Tier 0: 0-499 blocks (normal difficulty)
+  - Tier 1: 500-999 blocks (+50% health, +30% damage, +80% spawn rate)
+  - Tier 2: 1000-1499 blocks (+100% health, +60% damage, +160% spawn rate)
+  - Tier 10: 5000-5499 blocks (+500% health, +300% damage, +800% spawn rate)
+  - And so on...
+
+Default Multipliers Per Tier:
+  - Mob Health: +50% per tier (capped at 20x)
+  - Mob Damage: +30% per tier (capped at 10x)
+  - Spawn Rate: +80% per tier (capped at 50x)
+
+At 5000+ blocks from spawn, expect:
+  - Zombies with 6x health and 4x damage
+  - Nearly constant mob spawning
+  - Extremely challenging survival
+
+FEATURES IMPLEMENTED
+--------------------
+1. DISTANCE-BASED MOB STAT SCALING
+   - Increases mob health based on spawn distance
+   - Increases mob damage based on spawn distance
+   - Applied when mobs initialize (via MobEntityMixin)
+
+2. DISTANCE-BASED SPAWN RATE SCALING
+   - Dramatically increases spawn capacity farther from spawn
+   - Makes exploration increasingly dangerous
+   - Applied during mob spawning (via SpawnHelperMixin)
+
+3. CONFIGURABLE DIFFICULTY
+   - JSON config file for all scaling parameters
+   - Adjust base distance (default 500 blocks per tier)
+   - Adjust multipliers for health, damage, and spawn rates
+   - Adjust maximum caps to prevent extreme values
+   - Config location: config/going_the_distance.json
+
+FILES CREATED
+-------------
+
+Build Configuration:
+  /build.gradle                         - Main Gradle build script
+  /gradle.properties                    - Project properties & dependencies
+  /settings.gradle                      - Gradle settings
+  /gradle/wrapper/gradle-wrapper.properties - Gradle wrapper config
+  /gradle/wrapper/gradle-wrapper.jar    - Gradle wrapper JAR
+  /gradlew                              - Gradle wrapper script (Unix)
+  /LICENSE                              - MIT License
+
+Source Code:
+  /src/main/java/net/joellithgow/distance/
+    GoingTheDistance.java               - Main mod class & entrypoint
+                                          - Distance calculation utilities
+                                          - Multiplier calculation functions
+
+  /src/main/java/net/joellithgow/distance/config/
+    DistanceConfig.java                 - Configuration management
+                                          - JSON serialization/deserialization
+                                          - Default config creation
+
+  /src/main/java/net/joellithgow/distance/mixin/
+    MobEntityMixin.java                 - Scales mob stats (health & damage)
+                                          - Injects into MobEntity.initGoals()
+    
+    SpawnHelperMixin.java               - Increases spawn rates with distance
+                                          - Modifies spawn capacity calculations
+
+Resources:
+  /src/main/resources/
+    fabric.mod.json                     - Mod metadata & entrypoints
+    going_the_distance.mixins.json      - Mixin configuration
+
+Build Output:
+  /build/libs/
+    hes-going-the-distance-1.0.0.jar         - Main mod JAR (10KB)
+    hes-going-the-distance-1.0.0-sources.jar - Source JAR (7KB)
+
+HOW THE SYSTEM WORKS
+--------------------
+
+1. INITIALIZATION
+   - When Minecraft starts, GoingTheDistance.onInitialize() is called
+   - Config file is loaded from config/going_the_distance.json
+   - If config doesn't exist, a default one is created
+
+2. MOB SPAWNING
+   - When a mob spawns, SpawnHelperMixin intercepts the spawn logic
+   - Distance from world spawn (0, 0) is calculated for the chunk
+   - Spawn capacity is multiplied based on distance tier
+   - More mobs spawn farther from spawn
+
+3. MOB INITIALIZATION
+   - When a mob is initialized, MobEntityMixin intercepts initGoals()
+   - Distance from world spawn is calculated for the mob's position
+   - Health and damage attributes are multiplied based on distance tier
+   - Mob becomes stronger farther from spawn
+
+4. DIFFICULTY CALCULATION
+   - Distance is calculated as: sqrt((x-0)² + (z-0)²)
+   - Tier is calculated as: floor(distance / baseDistance)
+   - Multipliers are calculated as: 1 + (tier * multiplierPerTier)
+   - Maximum caps are applied to prevent extreme values
+
+CONFIGURATION FILE
+------------------
+Location: config/going_the_distance.json
+
+Default configuration:
+{
+  "baseDistance": 500.0,
+  "healthMultiplierPerTier": 0.5,
+  "damageMultiplierPerTier": 0.3,
+  "spawnRateMultiplierPerTier": 0.8,
+  "maxHealthMultiplier": 20.0,
+  "maxDamageMultiplier": 10.0,
+  "maxSpawnRateMultiplier": 50.0
+}
+
+Tweaking Guide:
+- INCREASE baseDistance to make difficulty scale more slowly
+  Example: 1000.0 means each tier is 1000 blocks instead of 500
+
+- INCREASE multipliers to make the game harder faster
+  Example: healthMultiplierPerTier = 1.0 gives +100% health per tier
+
+- DECREASE multipliers to make the game easier
+  Example: spawnRateMultiplierPerTier = 0.3 gives only +30% spawns per tier
+
+- ADJUST max multipliers to change extreme distance difficulty
+  Example: maxHealthMultiplier = 5.0 caps health at 5x instead of 20x
+
+BUILDING THE MOD
+----------------
+Requirements:
+- Java 21 or higher
+- Gradle wrapper included (./gradlew)
+
+Commands:
+  ./gradlew build        - Build the mod JAR
+  ./gradlew clean        - Clean build directory
+  ./gradlew runClient    - Run Minecraft with mod loaded (development)
+
+Output:
+  build/libs/hes-going-the-distance-1.0.0.jar
+
+INSTALLATION
+------------
+1. Install Fabric Loader for Minecraft 1.21.4
+2. Install Fabric API 0.112.0+ for 1.21.4
+3. Copy hes-going-the-distance-1.0.0.jar to .minecraft/mods/
+4. Launch Minecraft
+5. Config file will be created on first run in .minecraft/config/
+
+TESTING RECOMMENDATIONS
+-----------------------
+1. TEST AT SPAWN (0-499 blocks)
+   - Normal difficulty, no scaling
+
+2. TEST AT 1000 BLOCKS
+   - Tier 2: Mobs have 2x health, 1.6x damage, 2.6x spawn rate
+   - Noticeable increase in difficulty
+
+3. TEST AT 2500 BLOCKS
+   - Tier 5: Mobs have 3.5x health, 2.5x damage, 5x spawn rate
+   - Significantly harder, frequent combat
+
+4. TEST AT 5000 BLOCKS
+   - Tier 10: Mobs have 6x health, 4x damage, 9x spawn rate
+   - Extremely challenging, nearly constant fighting
+   - This is where "going for speed" matters!
+
+5. TEST AT 10000 BLOCKS
+   - Tier 20: Mobs capped at 11x health, 7x damage, 17x spawn rate
+   - Survival is very difficult but still possible
+
+TECHNICAL DETAILS
+-----------------
+Mixins Used:
+  - MobEntityMixin: Targets net.minecraft.entity.mob.MobEntity
+    Injection: @Inject at initGoals() TAIL
+    Purpose: Scale mob stats after initialization
+
+  - SpawnHelperMixin: Targets net.minecraft.world.SpawnHelper
+    Injection: @ModifyVariable on spawn capacity
+    Purpose: Increase spawn rates based on distance
+
+Registry Patterns:
+  - Uses Fabric 1.21.4+ registry patterns
+  - No deprecated APIs
+  - Proper Identifier.of() usage
+
+Java Version: 21 (required)
+Compatibility: Fabric 1.21.4 only
+
+KNOWN ISSUES
+------------
+- Mixin warnings during compilation are cosmetic (refmap generated correctly)
+- Spawn rate scaling may cause lag at extreme distances (10000+ blocks)
+- Maximum multipliers prevent truly impossible difficulty at far distances
+
+FUTURE ENHANCEMENTS
+-------------------
+Potential additions:
+- Visual distance indicator (HUD)
+- Particle effects at tier boundaries
+- Boss spawns at extreme distances
+- Rewards for surviving far from spawn
+- Dimension-specific scaling
+- Per-mob-type multipliers
+
+CREDITS
+-------
+Author: joellithgow
+License: MIT
+Minecraft Version: 1.21.4
+Fabric Loader: 0.16.9+
+Fabric API: 0.112.0+1.21.4
+
+Special thanks to the Fabric community for excellent documentation!
+
+================================================================================
+Build completed successfully on 2025-10-19
+Build status: SUCCESS
+Compilation warnings: 2 (cosmetic mixin target warnings)
+================================================================================

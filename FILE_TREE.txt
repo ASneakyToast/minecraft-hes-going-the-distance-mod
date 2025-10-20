@@ -1,0 +1,163 @@
+He's Going the Distance - Complete File Structure
+==================================================
+
+minecraft-hes-going-the-distance-mod/
+│
+├── build.gradle                                    [Gradle build configuration]
+├── gradle.properties                               [Project properties & versions]
+├── settings.gradle                                 [Gradle settings]
+├── gradlew                                         [Gradle wrapper (Unix)]
+├── LICENSE                                         [MIT License]
+│
+├── gradle/
+│   └── wrapper/
+│       ├── gradle-wrapper.jar                      [Gradle wrapper JAR]
+│       └── gradle-wrapper.properties               [Wrapper configuration]
+│
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── net/
+│       │       └── joellithgow/
+│       │           └── distance/
+│       │               ├── GoingTheDistance.java           [Main mod class]
+│       │               │                                   [- ModInitializer entrypoint]
+│       │               │                                   [- Distance calculation utilities]
+│       │               │                                   [- Multiplier calculation methods]
+│       │               │
+│       │               ├── config/
+│       │               │   └── DistanceConfig.java         [Configuration system]
+│       │               │                                   [- JSON config management]
+│       │               │                                   [- Load/save config file]
+│       │               │                                   [- Default values]
+│       │               │
+│       │               └── mixin/
+│       │                   ├── MobEntityMixin.java         [Mob stat scaling]
+│       │                   │                               [- Injects into initGoals()]
+│       │                   │                               [- Scales health & damage]
+│       │                   │                               [- Based on spawn distance]
+│       │                   │
+│       │                   └── SpawnHelperMixin.java       [Spawn rate scaling]
+│       │                                                   [- Modifies spawn capacity]
+│       │                                                   [- Increases with distance]
+│       │                                                   [- Aggressive scaling]
+│       │
+│       └── resources/
+│           ├── fabric.mod.json                     [Mod metadata]
+│           │                                       [- Mod ID: going_the_distance]
+│           │                                       [- Version: 1.0.0]
+│           │                                       [- Entrypoints]
+│           │                                       [- Dependencies]
+│           │
+│           └── going_the_distance.mixins.json      [Mixin configuration]
+│                                                   [- MobEntityMixin]
+│                                                   [- SpawnHelperMixin]
+│
+├── build/
+│   └── libs/
+│       ├── hes-going-the-distance-1.0.0.jar                [Main mod JAR - 10KB]
+│       └── hes-going-the-distance-1.0.0-sources.jar        [Source JAR - 7KB]
+│
+├── PROJECT_SUMMARY.txt                             [Complete documentation]
+└── FILE_TREE.txt                                   [This file]
+
+
+RUNTIME GENERATED FILES (after first launch):
+==============================================
+
+.minecraft/
+└── config/
+    └── going_the_distance.json                     [Runtime configuration]
+                                                    [- Generated on first launch]
+                                                    [- Adjustable difficulty settings]
+
+
+KEY COMPONENTS:
+===============
+
+1. MAIN MOD CLASS (GoingTheDistance.java)
+   - Initializes the mod
+   - Loads configuration
+   - Provides utility methods for distance calculation
+   - Calculates difficulty tiers and multipliers
+
+2. CONFIG SYSTEM (DistanceConfig.java)
+   - Manages JSON configuration file
+   - Default values: 500 block tiers, aggressive scaling
+   - Saves/loads from config/going_the_distance.json
+   - Fully customizable multipliers
+
+3. MOB STAT MIXIN (MobEntityMixin.java)
+   - Targets: net.minecraft.entity.mob.MobEntity
+   - Injects: @Inject at initGoals() TAIL
+   - Effect: Scales mob health and damage based on distance
+   - Example: At 5000 blocks, mobs have 6x health, 4x damage
+
+4. SPAWN RATE MIXIN (SpawnHelperMixin.java)
+   - Targets: net.minecraft.world.SpawnHelper
+   - Modifies: Spawn capacity variable
+   - Effect: Dramatically increases spawn rates with distance
+   - Example: At 5000 blocks, 9x spawn rate (nearly constant fighting)
+
+
+DISTANCE TIER CALCULATION:
+===========================
+
+Distance (blocks)    Tier    Health Mult    Damage Mult    Spawn Mult
+-----------------    ----    -----------    -----------    ----------
+0 - 499              0       1.0x           1.0x           1.0x
+500 - 999            1       1.5x           1.3x           1.8x
+1000 - 1499          2       2.0x           1.6x           2.6x
+1500 - 1999          3       2.5x           1.9x           3.4x
+2000 - 2499          4       3.0x           2.2x           4.2x
+2500 - 2999          5       3.5x           2.5x           5.0x
+5000 - 5499          10      6.0x           4.0x           9.0x
+10000 - 10499        20      11.0x          7.0x           17.0x
+15000+               30+     20.0x (cap)    10.0x (cap)    50.0x (cap)
+
+
+DEPENDENCIES:
+=============
+- Minecraft: 1.21.4
+- Fabric Loader: 0.16.9+
+- Fabric API: 0.112.0+1.21.4
+- Java: 21+
+
+
+BUILD COMMANDS:
+===============
+./gradlew build         - Build the mod JAR
+./gradlew clean         - Clean build directory
+./gradlew runClient     - Test in development environment
+
+
+INSTALLATION:
+=============
+1. Build: ./gradlew build
+2. Output: build/libs/hes-going-the-distance-1.0.0.jar
+3. Install: Copy to .minecraft/mods/
+4. Requires: Fabric Loader + Fabric API for 1.21.4
+5. Config: Auto-generated on first launch
+
+
+GAMEPLAY IMPACT:
+================
+At spawn (0-500 blocks):
+  → Normal Minecraft difficulty
+
+At 1000 blocks:
+  → Noticeably harder, mobs are stronger
+
+At 2500 blocks:
+  → Significantly challenging, frequent combat
+
+At 5000 blocks:
+  → Extremely difficult, nearly constant fighting
+  → "Going for speed" becomes critical!
+
+At 10000+ blocks:
+  → Survival is very difficult but still possible
+  → Maximum challenge without being impossible
+
+
+==================================================
