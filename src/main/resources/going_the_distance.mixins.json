@@ -4,7 +4,24 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"MobEntityMixin",
-		"SpawnPointMixin"
+		"SpawnPointMixin",
+		"ChampionMobTickMixin",
+		"ChampionAttackMixin",
+		"ChampionDeathMixin",
+		"CreeperExplosionMixin",
+		"ProjectileHitMixin",
+		"SafeZoneSpawnPreventionMixin",
+		"PlayerDeathItemDropMixin",
+		"PlayerRespawnMixin",
+		"EmpoweredMobParticleMixin",
+		"ArtifactPickupMixin",
+		"WardingTotemUseMixin",
+		"MerchantTradeMixin",
+		"WardingZoneSpawnMixin",
+		"OutpostSafeZoneSpawnMixin"
+	],
+	"client": [
+		"client.FogColorMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

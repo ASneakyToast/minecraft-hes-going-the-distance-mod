@@ -3,6 +3,18 @@ plugins {
 	id 'maven-publish'
 }
 
+loom {
+	// Enable split source sets for client/common code
+	splitEnvironmentSourceSets()
+
+	mods {
+		"going_the_distance" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
 version = project.mod_version
 group = project.maven_group
 

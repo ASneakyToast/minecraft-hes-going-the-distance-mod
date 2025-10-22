@@ -18,6 +18,9 @@
 	"entrypoints": {
 		"main": [
 			"net.joellithgow.distance.GoingTheDistance"
+		],
+		"client": [
+			"net.joellithgow.distance.GoingTheDistanceClient"
 		]
 	},
 	"mixins": [

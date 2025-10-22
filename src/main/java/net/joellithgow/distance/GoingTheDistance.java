@@ -7,10 +7,24 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.joellithgow.distance.achievements.AdvancementManager;
+import net.joellithgow.distance.artifacts.ArtifactManager;
+import net.joellithgow.distance.champions.ChampionManager;
 import net.joellithgow.distance.config.DistanceConfig;
+import net.joellithgow.distance.merchants.MerchantManager;
+import net.joellithgow.distance.merchants.WardingTotemHandler;
+import net.joellithgow.distance.corruption.CorruptionEffects;
+import net.joellithgow.distance.corruption.CorruptionManager;
 import net.joellithgow.distance.events.DistanceEventManager;
 import net.joellithgow.distance.events.types.MilestoneWarningEvent;
 import net.joellithgow.distance.events.types.WandererTaleEvent;
+import net.joellithgow.distance.outposts.OutpostBlocks;
+import net.joellithgow.distance.outposts.OutpostManager;
+import net.joellithgow.distance.retreat.DeathPenaltyHandler;
+import net.joellithgow.distance.retreat.RetreatManager;
+import net.joellithgow.distance.gauntlets.GauntletManager;
+import net.joellithgow.distance.squads.SquadManager;
+import net.joellithgow.distance.structures.SafeHavenManager;
+import net.joellithgow.distance.waves.WaveManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -35,6 +49,7 @@ import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.UUID;
 
 /**
  * Main mod class for "He's Going the Distance"
@@ -49,6 +64,15 @@ public class GoingTheDistance implements ModInitializer {
 	private static DistanceConfig config;
 	private static DistanceEventManager eventManager;
 	private static AdvancementManager advancementManager;
+	private static WaveManager waveManager;
+	private static SafeHavenManager safeHavenManager;
+	private static RetreatManager retreatManager;
+	private static DeathPenaltyHandler deathPenaltyHandler;
+	private static ArtifactManager artifactManager;
+	private static MerchantManager merchantManager;
+	private static WardingTotemHandler wardingTotemHandler;
+	private static OutpostManager outpostManager;
+	private static GauntletManager gauntletManager;
 	private static int tickCounter = 0;
 
 	@Override
@@ -73,6 +97,109 @@ public class GoingTheDistance implements ModInitializer {
 		advancementManager = new AdvancementManager(achievementDataPath);
 		LOGGER.info("Achievement system initialized!");
 
+		// Initialize wave manager
+		Path waveDataPath = Paths.get("config", MOD_ID, "wave_data");
+		waveManager = new WaveManager(waveDataPath);
+		LOGGER.info("Wave assault system initialized!");
+
+		// Initialize safe haven manager
+		Path safeHavenDataPath = Paths.get("config", MOD_ID, "safe_haven_data");
+		safeHavenManager = new SafeHavenManager(safeHavenDataPath);
+		if (config.isSafeHavensEnabled()) {
+			LOGGER.info("Safe Haven system initialized!");
+			LOGGER.info("Safe havens will spawn every {} blocks", config.getSafeHavenInterval());
+			LOGGER.info("Safe zone radius: {} blocks", config.getSafeZoneRadius());
+		} else {
+			LOGGER.info("Safe Haven system is DISABLED in config");
+		}
+
+		// Initialize retreat mechanics system
+		Path retreatDataPath = Paths.get("config", MOD_ID, "retreat_data");
+		retreatManager = new RetreatManager(retreatDataPath);
+		deathPenaltyHandler = new DeathPenaltyHandler(retreatDataPath);
+		if (config.isRetreatMechanicsEnabled()) {
+			LOGGER.info("Retreat Mechanics system initialized!");
+			LOGGER.info("Last Stand health threshold: {}%", (int)(config.getLastStandHealthThreshold() * 100));
+		} else {
+			LOGGER.info("Retreat Mechanics system is DISABLED in config");
+		}
+		if (config.isDeathPenaltiesEnabled()) {
+			LOGGER.info("Death Penalties system initialized!");
+			LOGGER.info("Zone 2 XP loss: {}%", (int)(config.getZone2XpLossPercent() * 100));
+			LOGGER.info("Zone 3 XP loss: {}%", (int)(config.getZone3XpLossPercent() * 100));
+			LOGGER.info("Zone 4 XP loss: {}%", (int)(config.getZone4XpLossPercent() * 100));
+		} else {
+			LOGGER.info("Death Penalties system is DISABLED in config");
+		}
+
+		// Initialize artifact power-up system
+		Path artifactDataPath = Paths.get("config", MOD_ID, "artifact_data");
+		artifactManager = new ArtifactManager(artifactDataPath);
+		if (config.isArtifactsEnabled()) {
+			LOGGER.info("Artifact Power-Up system initialized!");
+			LOGGER.info("Artifact minimum distance: {} blocks", (int)config.getArtifactMinDistance());
+			LOGGER.info("Normal spawn chance: {}% per second", config.getArtifactSpawnChanceNormal() * 100);
+			LOGGER.info("High spawn chance: {}% per second", config.getArtifactSpawnChanceHigh() * 100);
+		} else {
+			LOGGER.info("Artifact Power-Up system is DISABLED in config");
+		}
+
+		// Initialize merchant traveler system
+		Path merchantDataPath = Paths.get("config", MOD_ID, "merchant_data");
+		merchantManager = new MerchantManager(merchantDataPath);
+		wardingTotemHandler = new WardingTotemHandler();
+		if (config.isMerchantsEnabled()) {
+			LOGGER.info("Merchant Traveler system initialized!");
+			LOGGER.info("Merchant spawn interval: {} minutes", config.getMerchantSpawnIntervalMinutes());
+			LOGGER.info("Merchant despawn time: {} minutes", config.getMerchantDespawnMinutes());
+			LOGGER.info("Trade price multiplier: {}x", config.getMerchantTradePriceMultiplier());
+			LOGGER.info("Merchant vulnerability: {}", config.isMerchantVulnerability() ? "ENABLED" : "DISABLED");
+		} else {
+			LOGGER.info("Merchant Traveler system is DISABLED in config");
+		}
+
+		// Initialize supply line outpost system
+		Path outpostDataPath = Paths.get("config", MOD_ID, "outpost_data");
+		outpostManager = new OutpostManager(outpostDataPath);
+		if (config.isOutpostsEnabled()) {
+			LOGGER.info("Supply Line Outpost system initialized!");
+			LOGGER.info("Siege interval: {} minutes", config.getSiegeIntervalMinutes());
+			LOGGER.info("Max outposts per player: {}", config.getMaxOutpostsPerPlayer());
+			LOGGER.info("Waystone health: {} HP", (int)config.getWaystoneMaxHealth());
+			LOGGER.info("Safe zone radius: {} blocks", config.getOutpostSafeZoneRadius());
+			LOGGER.info("Outpost chain distance: {} blocks", config.getOutpostChainDistance());
+
+			// Register outpost blocks
+			OutpostBlocks.initialize();
+		} else {
+			LOGGER.info("Supply Line Outpost system is DISABLED in config");
+		}
+
+		// Initialize gauntlet encounter arena system
+		Path gauntletDataPath = Paths.get("config", MOD_ID, "gauntlet_data");
+		gauntletManager = new GauntletManager(gauntletDataPath);
+		if (config.isGauntletsEnabled()) {
+			LOGGER.info("Gauntlet Encounter Arena system initialized!");
+			LOGGER.info("Gauntlet locations: The Approach (3000), The Crucible (5000), The Gauntlet (6500), The Colosseum (8000), The Abyss (10000)");
+			LOGGER.info("Retry cooldown: {} minutes", config.getGauntletRetryCooldownMinutes());
+			LOGGER.info("Difficulty multiplier: {}x", config.getGauntletDifficultyMultiplier());
+			LOGGER.info("Arena barriers: {}", config.isGauntletBarriers() ? "ENABLED" : "DISABLED");
+		} else {
+			LOGGER.info("Gauntlet Encounter Arena system is DISABLED in config");
+		}
+
+		// Initialize environmental corruption system
+		if (config.isCorruptionEnabled()) {
+			LOGGER.info("Environmental Corruption system initialized!");
+			LOGGER.info("Corruption starts at distance: {} blocks", (int)CorruptionManager.CORRUPTION_START);
+			LOGGER.info("Sky effects: {}", config.isCorruptionSkyEffects() ? "ENABLED" : "DISABLED");
+			LOGGER.info("Particle effects: {}", config.isCorruptionParticles() ? "ENABLED" : "DISABLED");
+			LOGGER.info("Sound effects: {}", config.isCorruptionSounds() ? "ENABLED" : "DISABLED");
+			LOGGER.info("Corruption intensity: {}x", config.getCorruptionIntensityMultiplier());
+		} else {
+			LOGGER.info("Environmental Corruption system is DISABLED in config");
+		}
+
 		// Register milestone warning events
 		for (MilestoneWarningEvent event : MilestoneWarningEvent.createAll()) {
 			eventManager.registerEvent(event);
@@ -83,7 +210,7 @@ public class GoingTheDistance implements ModInitializer {
 
 		LOGGER.info("Registered {} distance events", 6); // 5 milestones + 1 wanderer tale
 
-		// Register entity death event for combat achievements
+		// Register entity death event for combat achievements and wave tracking
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
 			// Check if killed by a player and if it's a scaled mob
 			if (damageSource.getAttacker() instanceof ServerPlayerEntity player) {
@@ -95,11 +222,21 @@ public class GoingTheDistance implements ModInitializer {
 							Math.pow(mobPos.getZ() - spawnPos.getZ(), 2)
 					);
 
+					// Track wave mob death
+					waveManager.onWaveMobKilled(player.getUuid(), entity.getUuid());
+
+					// Check if it's a Champion (has champion component)
+					boolean isChampion = ChampionManager.isChampion(entity);
+
 					// Check if it's a Titan boss (has custom name starting with color code)
 					String customName = entity.getCustomName() != null ? entity.getCustomName().getString() : "";
 					boolean isTitan = customName.contains("§4§l");
 
-					if (isTitan) {
+					if (isChampion) {
+						// Champions count as special combat achievements
+						advancementManager.checkCombatAchievements(player, distanceFromSpawn);
+						LOGGER.debug("Player {} defeated champion!", player.getName().getString());
+					} else if (isTitan) {
 						advancementManager.onTitanKilled(player);
 					} else {
 						advancementManager.checkCombatAchievements(player, distanceFromSpawn);
@@ -114,21 +251,57 @@ public class GoingTheDistance implements ModInitializer {
 			advancementManager.savePlayerData(newPlayer.getUuid());
 		});
 
-		// Register player disconnect to save and cleanup achievement data
+		// Register player disconnect to save and cleanup achievement, wave, retreat, artifact, merchant, and gauntlet data
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			advancementManager.onPlayerDisconnect(handler.getPlayer().getUuid());
-			LOGGER.debug("Saved achievement data for disconnecting player: {}", handler.getPlayer().getName().getString());
+			UUID playerUuid = handler.getPlayer().getUuid();
+			advancementManager.onPlayerDisconnect(playerUuid);
+			waveManager.onPlayerDisconnect(playerUuid);
+			safeHavenManager.onPlayerDisconnect(playerUuid);
+			retreatManager.onPlayerDisconnect(playerUuid);
+			deathPenaltyHandler.onPlayerDisconnect(playerUuid);
+			artifactManager.onPlayerDisconnect(playerUuid);
+			if (config.isMerchantsEnabled()) {
+				merchantManager.onPlayerDisconnect(playerUuid);
+			}
+			if (config.isOutpostsEnabled()) {
+				outpostManager.onPlayerDisconnect(playerUuid);
+			}
+			if (config.isGauntletsEnabled()) {
+				gauntletManager.onPlayerDisconnect(playerUuid);
+			}
+			LOGGER.debug("Saved player data for disconnecting player: {}", handler.getPlayer().getName().getString());
 		});
 
-		// Register server shutdown to save all achievement data
+		// Register server shutdown to save all player data
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			LOGGER.info("Server stopping - saving all achievement data...");
+			LOGGER.info("Server stopping - saving all player data...");
 			advancementManager.saveAllPlayerData();
-			LOGGER.info("Achievement data saved successfully");
+			waveManager.saveAllPlayerData();
+			safeHavenManager.saveAllPlayerData();
+			retreatManager.saveAllPlayerData();
+			deathPenaltyHandler.saveAllPlayerData();
+			artifactManager.saveAllPlayerData();
+			if (config.isMerchantsEnabled()) {
+				merchantManager.saveAllPlayerData();
+			}
+			if (config.isOutpostsEnabled()) {
+				outpostManager.saveAllPlayerData();
+			}
+			if (config.isGauntletsEnabled()) {
+				gauntletManager.saveAllPlayerData();
+			}
+			LOGGER.info("All player data saved successfully");
 		});
 
-		// Register tick event for extra spawns and event checking
+		// Register tick event for extra spawns, squad bonuses, and event checking
 		ServerTickEvents.END_WORLD_TICK.register(GoingTheDistance::onWorldTick);
+
+		LOGGER.info("Squad system initialized with formation-based tactics!");
+		LOGGER.info("Squad spawn chance: {}%", (int)(config.getSquadSpawnChance() * 100));
+		LOGGER.info("Squad bonus strength: Level {}", config.getSquadBonusStrength() + 1);
+
+		LOGGER.info("Champion system initialized with elite mob variants!");
+		LOGGER.info("Champion spawn chance: {}%", (int)(ChampionManager.getDefaultSpawnChance() * 100));
 	}
 
 	private static void onWorldTick(ServerWorld world) {
@@ -158,14 +331,55 @@ public class GoingTheDistance implements ModInitializer {
 			advancementManager.checkSurvivalAchievements(player, distanceFromSpawn);
 			advancementManager.checkExplorationAchievements(player, distanceFromSpawn, playerPos.getX(), playerPos.getZ());
 
+			// Tick wave manager for this player
+			waveManager.tick(player, world, distanceFromSpawn);
+
+			// Tick safe haven manager for this player
+			if (config.isSafeHavensEnabled()) {
+				safeHavenManager.tick(player, world);
+			}
+
+			// Tick retreat manager for this player (Last Stand buff system)
+			if (config.isRetreatMechanicsEnabled()) {
+				retreatManager.tick(player, world, distanceFromSpawn);
+			}
+
+			// Tick artifact manager for this player (power-up system)
+			if (config.isArtifactsEnabled()) {
+				artifactManager.tick(player, world, distanceFromSpawn);
+			}
+
+			// Tick merchant manager for this player (merchant NPC system)
+			if (config.isMerchantsEnabled()) {
+				merchantManager.tick(player, world, distanceFromSpawn);
+			}
+
+			// Tick outpost manager for this player (outpost system)
+			if (config.isOutpostsEnabled()) {
+				outpostManager.tick(player, world);
+			}
+
+			// Tick gauntlet manager for this player (gauntlet encounter arenas)
+			if (config.isGauntletsEnabled()) {
+				gauntletManager.tick(player, world);
+			}
+
 			// Only spawn extra mobs if far from spawn
 			if (distanceFromSpawn < 1000) {
 				continue;
 			}
 
+			// Check if player is in breathing room (reduced spawning after wave)
+			boolean inBreathingRoom = waveManager.isInBreathingRoom(player.getUuid());
+
 			// Get spawn rate multiplier
 			double spawnMultiplier = getSpawnRateMultiplier(distanceFromSpawn);
 			spawnMultiplier = Math.min(spawnMultiplier, config.getMaxSpawnRateMultiplier());
+
+			// Reduce spawning during breathing room period (25% normal rate)
+			if (inBreathingRoom) {
+				spawnMultiplier *= 0.25;
+			}
 
 			// Calculate extra spawns (at 9x multiplier, spawn 8 extra mobs per second)
 			int extraSpawns = (int) Math.max(0, spawnMultiplier - 1.0);
@@ -175,7 +389,7 @@ public class GoingTheDistance implements ModInitializer {
 				extraSpawns++;
 			}
 
-			// Spawn extra mobs around the player
+			// Spawn extra mobs around the player (either squads or individuals)
 			for (int i = 0; i < extraSpawns; i++) {
 				// Random position within 32 blocks of player
 				int offsetX = world.random.nextInt(64) - 32;
@@ -189,9 +403,36 @@ public class GoingTheDistance implements ModInitializer {
 
 				// 30% chance per attempt to avoid excessive lag
 				if (world.random.nextFloat() < 0.3) {
-					// Select mob type based on distance
-					EntityType<?> mobType = getMobTypeForDistance(distanceFromSpawn, world.random);
-					mobType.spawn(world, spawnAtPos, SpawnReason.NATURAL);
+					// Try to spawn champion first (5% chance at 3000+ blocks)
+					// Champions don't spawn in squads and never during waves or breathing room
+					boolean isInBreathingRoom = waveManager.isInBreathingRoom(player.getUuid());
+					boolean championSpawned = false;
+
+					// Champions can only spawn when not in wave aftermath (breathing room)
+					if (!isInBreathingRoom) {
+						championSpawned = ChampionManager.trySpawnChampion(
+							world,
+							spawnAtPos,
+							distanceFromSpawn,
+							-1 // Use default spawn chance
+						);
+					}
+
+					// If no champion spawned, try squad
+					if (!championSpawned) {
+						boolean squadSpawned = SquadManager.trySpawnSquad(
+							world,
+							spawnAtPos,
+							distanceFromSpawn,
+							config.getSquadSpawnChance()
+						);
+
+						// If no squad spawned, spawn individual mob
+						if (!squadSpawned) {
+							EntityType<?> mobType = getMobTypeForDistance(distanceFromSpawn, world.random);
+							mobType.spawn(world, spawnAtPos, SpawnReason.NATURAL);
+						}
+					}
 				}
 			}
 
@@ -203,120 +444,39 @@ public class GoingTheDistance implements ModInitializer {
 				}
 			}
 
-			// Atmospheric effects based on distance
-			spawnAtmosphericEffects(world, player, playerPos, distanceFromSpawn);
+			// Environmental corruption effects based on distance
+			if (config.isCorruptionEnabled()) {
+				// Spawn corruption particles (if enabled)
+				if (config.isCorruptionParticles()) {
+					CorruptionEffects.spawnCorruptionParticles(world, player, distanceFromSpawn);
+				}
+
+				// Play corruption ambient sounds (if enabled)
+				if (config.isCorruptionSounds()) {
+					CorruptionEffects.playCorruptionAmbience(player, distanceFromSpawn);
+				}
+			}
+		}
+
+		// Apply squad bonuses to all squad members in the world
+		// This runs every tick but the manager only processes every 5 seconds
+		for (Entity entity : world.iterateEntities()) {
+			if (entity instanceof MobEntity mob) {
+				SquadManager.applySquadBonuses(mob, world.getTime(), config.getSquadBonusStrength());
+			}
+		}
+
+		// Tick death penalty handler for grave marker cleanup
+		if (config.isDeathPenaltiesEnabled()) {
+			deathPenaltyHandler.tick(world);
+		}
+
+		// Tick warding totem handler for active zones
+		if (config.isMerchantsEnabled()) {
+			wardingTotemHandler.tick(world);
 		}
 	}
 
-	/**
-	 * Spawns atmospheric particles and sounds based on distance from spawn.
-	 * Creates an increasingly ominous atmosphere as players venture farther.
-	 *
-	 * @param world The server world
-	 * @param player The player
-	 * @param playerPos Player position
-	 * @param distanceFromSpawn Distance from spawn
-	 */
-	private static void spawnAtmosphericEffects(ServerWorld world, ServerPlayerEntity player, BlockPos playerPos, double distanceFromSpawn) {
-		// Light effects at 3000+ blocks
-		if (distanceFromSpawn >= 3000) {
-			// Spawn floating particles around player
-			if (world.random.nextFloat() < 0.3) {
-				double offsetX = (world.random.nextDouble() - 0.5) * 10;
-				double offsetY = world.random.nextDouble() * 3;
-				double offsetZ = (world.random.nextDouble() - 0.5) * 10;
-
-				world.spawnParticles(
-						ParticleTypes.SMOKE,
-						playerPos.getX() + offsetX,
-						playerPos.getY() + offsetY,
-						playerPos.getZ() + offsetZ,
-						1, 0, 0, 0, 0.01
-				);
-			}
-
-			// Occasional ambient sound
-			if (world.random.nextFloat() < 0.05) {
-				player.playSoundToPlayer(SoundEvents.AMBIENT_CAVE.value(), SoundCategory.AMBIENT, 0.5f, 0.8f);
-			}
-		}
-
-		// Moderate effects at 5000+ blocks
-		if (distanceFromSpawn >= 5000) {
-			// More ominous particles
-			if (world.random.nextFloat() < 0.4) {
-				double offsetX = (world.random.nextDouble() - 0.5) * 12;
-				double offsetY = world.random.nextDouble() * 4;
-				double offsetZ = (world.random.nextDouble() - 0.5) * 12;
-
-				// Dark smoke and occasional soul fire particles
-				if (world.random.nextBoolean()) {
-					world.spawnParticles(
-							ParticleTypes.LARGE_SMOKE,
-							playerPos.getX() + offsetX,
-							playerPos.getY() + offsetY,
-							playerPos.getZ() + offsetZ,
-							2, 0, 0, 0, 0.02
-					);
-				} else {
-					world.spawnParticles(
-							ParticleTypes.SOUL_FIRE_FLAME,
-							playerPos.getX() + offsetX,
-							playerPos.getY() + offsetY,
-							playerPos.getZ() + offsetZ,
-							1, 0, 0.1, 0, 0.01
-					);
-				}
-			}
-
-			// Creepy sounds
-			if (world.random.nextFloat() < 0.08) {
-				player.playSoundToPlayer(SoundEvents.ENTITY_WITHER_AMBIENT, SoundCategory.HOSTILE, 0.3f, 0.6f);
-			}
-		}
-
-		// Heavy effects at 8000+ blocks
-		if (distanceFromSpawn >= 8000) {
-			// Thick atmospheric particles
-			if (world.random.nextFloat() < 0.6) {
-				for (int i = 0; i < 3; i++) {
-					double offsetX = (world.random.nextDouble() - 0.5) * 15;
-					double offsetY = world.random.nextDouble() * 5;
-					double offsetZ = (world.random.nextDouble() - 0.5) * 15;
-
-					// Mix of ominous particles
-					ParticleEffect[] ominousParticles = {
-							ParticleTypes.SOUL_FIRE_FLAME,
-							ParticleTypes.LARGE_SMOKE,
-							ParticleTypes.SQUID_INK,
-							ParticleTypes.ASH
-					};
-
-					ParticleEffect particle = ominousParticles[world.random.nextInt(ominousParticles.length)];
-
-					world.spawnParticles(
-							particle,
-							playerPos.getX() + offsetX,
-							playerPos.getY() + offsetY,
-							playerPos.getZ() + offsetZ,
-							2, 0.1, 0.1, 0.1, 0.02
-					);
-				}
-			}
-
-			// Frequent ominous sounds
-			if (world.random.nextFloat() < 0.12) {
-				float rand = world.random.nextFloat();
-				if (rand < 0.3) {
-					player.playSoundToPlayer(SoundEvents.ENTITY_WITHER_AMBIENT, SoundCategory.HOSTILE, 0.4f, 0.5f);
-				} else if (rand < 0.6) {
-					player.playSoundToPlayer(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.HOSTILE, 0.3f, 0.7f);
-				} else {
-					player.playSoundToPlayer(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD.value(), SoundCategory.AMBIENT, 0.5f, 0.8f);
-				}
-			}
-		}
-	}
 
 	/**
 	 * Spawns a powerful "Titan" boss mob at extreme distances.
@@ -434,6 +594,42 @@ public class GoingTheDistance implements ModInitializer {
 
 	public static AdvancementManager getAdvancementManager() {
 		return advancementManager;
+	}
+
+	public static WaveManager getWaveManager() {
+		return waveManager;
+	}
+
+	public static SafeHavenManager getSafeHavenManager() {
+		return safeHavenManager;
+	}
+
+	public static RetreatManager getRetreatManager() {
+		return retreatManager;
+	}
+
+	public static DeathPenaltyHandler getDeathPenaltyHandler() {
+		return deathPenaltyHandler;
+	}
+
+	public static ArtifactManager getArtifactManager() {
+		return artifactManager;
+	}
+
+	public static MerchantManager getMerchantManager() {
+		return merchantManager;
+	}
+
+	public static WardingTotemHandler getWardingTotemHandler() {
+		return wardingTotemHandler;
+	}
+
+	public static OutpostManager getOutpostManager() {
+		return outpostManager;
+	}
+
+	public static GauntletManager getGauntletManager() {
+		return gauntletManager;
 	}
 
 	/**
