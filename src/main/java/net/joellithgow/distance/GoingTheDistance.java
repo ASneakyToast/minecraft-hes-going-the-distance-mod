@@ -1,7 +1,12 @@
 package net.joellithgow.distance;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.joellithgow.distance.achievements.AdvancementManager;
 import net.joellithgow.distance.config.DistanceConfig;
 import net.joellithgow.distance.events.DistanceEventManager;
 import net.joellithgow.distance.events.types.MilestoneWarningEvent;
@@ -43,6 +48,7 @@ public class GoingTheDistance implements ModInitializer {
 
 	private static DistanceConfig config;
 	private static DistanceEventManager eventManager;
+	private static AdvancementManager advancementManager;
 	private static int tickCounter = 0;
 
 	@Override
@@ -62,6 +68,11 @@ public class GoingTheDistance implements ModInitializer {
 		Path eventDataPath = Paths.get("config", MOD_ID, "event_data");
 		eventManager = new DistanceEventManager(eventDataPath);
 
+		// Initialize advancement manager
+		Path achievementDataPath = Paths.get("config", MOD_ID, "achievement_data");
+		advancementManager = new AdvancementManager(achievementDataPath);
+		LOGGER.info("Achievement system initialized!");
+
 		// Register milestone warning events
 		for (MilestoneWarningEvent event : MilestoneWarningEvent.createAll()) {
 			eventManager.registerEvent(event);
@@ -71,6 +82,50 @@ public class GoingTheDistance implements ModInitializer {
 		eventManager.registerEvent(new WandererTaleEvent());
 
 		LOGGER.info("Registered {} distance events", 6); // 5 milestones + 1 wanderer tale
+
+		// Register entity death event for combat achievements
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+			// Check if killed by a player and if it's a scaled mob
+			if (damageSource.getAttacker() instanceof ServerPlayerEntity player) {
+				if (entity instanceof MobEntity) {
+					BlockPos mobPos = entity.getBlockPos();
+					BlockPos spawnPos = entity.getWorld().getSpawnPos();
+					double distanceFromSpawn = Math.sqrt(
+							Math.pow(mobPos.getX() - spawnPos.getX(), 2) +
+							Math.pow(mobPos.getZ() - spawnPos.getZ(), 2)
+					);
+
+					// Check if it's a Titan boss (has custom name starting with color code)
+					String customName = entity.getCustomName() != null ? entity.getCustomName().getString() : "";
+					boolean isTitan = customName.contains("§4§l");
+
+					if (isTitan) {
+						advancementManager.onTitanKilled(player);
+					} else {
+						advancementManager.checkCombatAchievements(player, distanceFromSpawn);
+					}
+				}
+			}
+		});
+
+		// Register player disconnect event to save achievement data
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			// Save data periodically on respawn
+			advancementManager.savePlayerData(newPlayer.getUuid());
+		});
+
+		// Register player disconnect to save and cleanup achievement data
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			advancementManager.onPlayerDisconnect(handler.getPlayer().getUuid());
+			LOGGER.debug("Saved achievement data for disconnecting player: {}", handler.getPlayer().getName().getString());
+		});
+
+		// Register server shutdown to save all achievement data
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			LOGGER.info("Server stopping - saving all achievement data...");
+			advancementManager.saveAllPlayerData();
+			LOGGER.info("Achievement data saved successfully");
+		});
 
 		// Register tick event for extra spawns and event checking
 		ServerTickEvents.END_WORLD_TICK.register(GoingTheDistance::onWorldTick);
@@ -97,6 +152,11 @@ public class GoingTheDistance implements ModInitializer {
 					Math.pow(playerPos.getX() - spawnPos.getX(), 2) +
 					Math.pow(playerPos.getZ() - spawnPos.getZ(), 2)
 			);
+
+			// Check and grant achievements
+			advancementManager.checkDistanceMilestones(player, distanceFromSpawn);
+			advancementManager.checkSurvivalAchievements(player, distanceFromSpawn);
+			advancementManager.checkExplorationAchievements(player, distanceFromSpawn, playerPos.getX(), playerPos.getZ());
 
 			// Only spawn extra mobs if far from spawn
 			if (distanceFromSpawn < 1000) {
@@ -370,6 +430,10 @@ public class GoingTheDistance implements ModInitializer {
 
 	public static DistanceConfig getConfig() {
 		return config;
+	}
+
+	public static AdvancementManager getAdvancementManager() {
+		return advancementManager;
 	}
 
 	/**

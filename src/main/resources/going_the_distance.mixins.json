@@ -3,7 +3,8 @@
 	"package": "net.joellithgow.distance.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"MobEntityMixin"
+		"MobEntityMixin",
+		"SpawnPointMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
