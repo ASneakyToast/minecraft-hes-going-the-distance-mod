@@ -22,7 +22,7 @@ public class OutpostBlocks {
 
     // Waystone Block
     public static final Block WAYSTONE = register("waystone",
-        new WaystoneBlock(AbstractBlock.Settings.create()
+        new WaystoneBlock(AbstractBlock.Settings.copy(Blocks.STONE)
             .strength(5.0f, 6.0f)
             .requiresTool()
             .luminance(state -> 15)
