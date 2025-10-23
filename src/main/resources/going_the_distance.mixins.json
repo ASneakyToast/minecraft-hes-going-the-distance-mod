@@ -8,8 +8,6 @@
 		"ChampionMobTickMixin",
 		"ChampionAttackMixin",
 		"ChampionDeathMixin",
-		"CreeperExplosionMixin",
-		"ProjectileHitMixin",
 		"SafeZoneSpawnPreventionMixin",
 		"PlayerDeathItemDropMixin",
 		"PlayerRespawnMixin",
