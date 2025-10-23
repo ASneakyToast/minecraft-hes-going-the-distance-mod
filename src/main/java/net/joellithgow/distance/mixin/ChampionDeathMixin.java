@@ -16,28 +16,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Mixin to handle champion death effects.
+ * Injects into the damage method to detect when a champion dies.
  */
-@Mixin(MobEntity.class)
-public abstract class ChampionDeathMixin extends LivingEntity {
-    protected ChampionDeathMixin(EntityType<? extends LivingEntity> entityType, World world) {
-        super(entityType, world);
-    }
-
+@Mixin(LivingEntity.class)
+public abstract class ChampionDeathMixin {
     @Inject(method = "onDeath", at = @At("HEAD"))
-    private void onDeath(DamageSource damageSource, CallbackInfo ci) {
-        // Only process on server side
-        if (this.getWorld().isClient()) {
+    private void onChampionDeath(DamageSource damageSource, CallbackInfo ci) {
+        // Cast to LivingEntity
+        LivingEntity entity = (LivingEntity) (Object) this;
+
+        // Only process MobEntity on server side
+        if (!(entity instanceof MobEntity mob) || entity.getWorld().isClient()) {
             return;
         }
 
         // Check if this is a champion
-        ChampionComponent component = ChampionManager.getChampionComponent(this);
+        ChampionComponent component = ChampionManager.getChampionComponent(mob);
         if (component == null) {
             return;
         }
 
         // Create death effects
-        MobEntity mob = (MobEntity) (Object) this;
-        ChampionAbilityHandler.onChampionDeath(mob, component, (ServerWorld) this.getWorld());
+        ChampionAbilityHandler.onChampionDeath(mob, component, (ServerWorld) entity.getWorld());
     }
 }

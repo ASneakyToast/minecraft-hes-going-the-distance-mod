@@ -23,14 +23,9 @@ public abstract class ChampionAttackMixin extends LivingEntity {
     }
 
     @Inject(method = "tryAttack", at = @At("RETURN"))
-    private void onAttack(Entity target, CallbackInfoReturnable<Boolean> cir) {
+    private void onAttack(net.minecraft.server.world.ServerWorld world, Entity target, CallbackInfoReturnable<Boolean> cir) {
         // Only process if attack was successful
         if (!cir.getReturnValue()) {
-            return;
-        }
-
-        // Only process on server side
-        if (this.getWorld().isClient()) {
             return;
         }
 
