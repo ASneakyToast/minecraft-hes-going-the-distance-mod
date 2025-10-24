@@ -21,6 +21,9 @@
 		],
 		"client": [
 			"net.joellithgow.distance.GoingTheDistanceClient"
+		],
+		"modmenu": [
+			"net.joellithgow.distance.ModMenuIntegration"
 		]
 	},
 	"mixins": [

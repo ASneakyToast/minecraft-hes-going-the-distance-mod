@@ -16,10 +16,14 @@
 		"WardingTotemUseMixin",
 		"MerchantTradeMixin",
 		"WardingZoneSpawnMixin",
-		"OutpostSafeZoneSpawnMixin"
+		"OutpostSafeZoneSpawnMixin",
+		"BenefactorTradeMixin",
+		"VoidTouchedSunlightMixin",
+		"LoadoutDamageModifierMixin",
+		"LoadoutAttackDamageMixin",
+		"LoadoutMiningSpeedMixin"
 	],
 	"client": [
-		"client.FogColorMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
