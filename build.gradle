@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version '1.8-SNAPSHOT'
+	id 'fabric-loom' version '1.11.4'
 	id 'maven-publish'
 }
 
@@ -28,6 +28,10 @@ repositories {
 		name = "Terraformers"
 		url = "https://maven.terraformersmc.com/"
 	}
+	maven {
+		name = "Xander Maven"
+		url = "https://maven.isxander.dev/releases"
+	}
 }
 
 dependencies {
@@ -36,7 +40,11 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
+	// YACL - Config screen library
+	modImplementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+
 	// Mod Menu - for development only
+	modCompileOnly("com.terraformersmc:modmenu:13.0.3")
 	modLocalRuntime("com.terraformersmc:modmenu:13.0.3")
 }
 
