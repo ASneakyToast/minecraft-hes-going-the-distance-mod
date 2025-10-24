@@ -28,7 +28,9 @@ public class FogColorMixin {
     @ModifyVariable(
         method = "render",
         at = @At(value = "STORE", ordinal = 0),
-        ordinal = 0
+        ordinal = 0,
+        require = 0,
+        remap = false
     )
     private static float modifyFogRed(float red, Camera camera, float tickDelta) {
         if (!GoingTheDistance.getConfig().isCorruptionEnabled() ||
@@ -59,7 +61,9 @@ public class FogColorMixin {
     @ModifyVariable(
         method = "render",
         at = @At(value = "STORE", ordinal = 0),
-        ordinal = 1
+        ordinal = 1,
+        require = 0,
+        remap = false
     )
     private static float modifyFogGreen(float green, Camera camera, float tickDelta) {
         if (!GoingTheDistance.getConfig().isCorruptionEnabled() ||
@@ -90,7 +94,9 @@ public class FogColorMixin {
     @ModifyVariable(
         method = "render",
         at = @At(value = "STORE", ordinal = 0),
-        ordinal = 2
+        ordinal = 2,
+        require = 0,
+        remap = false
     )
     private static float modifyFogBlue(float blue, Camera camera, float tickDelta) {
         if (!GoingTheDistance.getConfig().isCorruptionEnabled() ||

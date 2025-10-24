@@ -20,13 +20,31 @@ import net.minecraft.util.Identifier;
  */
 public class OutpostBlocks {
 
-    // Waystone Block
-    public static final Block WAYSTONE = register("waystone",
-        new WaystoneBlock(AbstractBlock.Settings.copy(Blocks.STONE)
+    // Waystone Block - use registryKey() method to set ID before constructor is called (required in 1.21.2+)
+    public static final Block WAYSTONE = Registry.register(
+        Registries.BLOCK,
+        Identifier.of(GoingTheDistance.MOD_ID, "waystone"),
+        new WaystoneBlock(AbstractBlock.Settings.create()
+            .registryKey(net.minecraft.registry.RegistryKey.of(
+                net.minecraft.registry.RegistryKeys.BLOCK,
+                Identifier.of(GoingTheDistance.MOD_ID, "waystone")
+            ))
             .strength(5.0f, 6.0f)
             .requiresTool()
             .luminance(state -> 15)
-            .sounds(BlockSoundGroup.STONE)));
+            .sounds(BlockSoundGroup.STONE))
+    );
+
+    // Waystone Block Item - use registryKey() method (required in 1.21.2+)
+    public static final Item WAYSTONE_ITEM = Registry.register(
+        Registries.ITEM,
+        Identifier.of(GoingTheDistance.MOD_ID, "waystone"),
+        new BlockItem(WAYSTONE, new Item.Settings()
+            .registryKey(net.minecraft.registry.RegistryKey.of(
+                net.minecraft.registry.RegistryKeys.ITEM,
+                Identifier.of(GoingTheDistance.MOD_ID, "waystone")
+            )))
+    );
 
     // Waystone Block Entity
     public static final BlockEntityType<WaystoneBlockEntity> WAYSTONE_BLOCK_ENTITY =
@@ -35,22 +53,6 @@ public class OutpostBlocks {
             Identifier.of(GoingTheDistance.MOD_ID, "waystone"),
             FabricBlockEntityTypeBuilder.create(WaystoneBlockEntity::new, WAYSTONE).build()
         );
-
-    /**
-     * Registers a block and its block item.
-     */
-    private static Block register(String path, Block block) {
-        // Register block
-        Block registered = Registry.register(Registries.BLOCK,
-            Identifier.of(GoingTheDistance.MOD_ID, path), block);
-
-        // Register block item
-        Registry.register(Registries.ITEM,
-            Identifier.of(GoingTheDistance.MOD_ID, path),
-            new BlockItem(registered, new Item.Settings()));
-
-        return registered;
-    }
 
     /**
      * Initializes all outpost blocks.
