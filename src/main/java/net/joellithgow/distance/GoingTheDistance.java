@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.joellithgow.distance.achievements.AdvancementManager;
 import net.joellithgow.distance.artifacts.ArtifactManager;
 import net.joellithgow.distance.benefactor.BenefactorManager;
@@ -257,10 +259,16 @@ public class GoingTheDistance implements ModInitializer {
 			}
 		});
 
-		// Register player join event for benefactor system
+		// Register player join event for benefactor system and guidebook
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerPlayerEntity player = handler.getPlayer();
+
+			// Give guidebook on first join
+			giveGuidebook(player);
+
+			// Benefactor loadout menu
 			if (config.isBenefactorEnabled()) {
-				benefactorManager.onPlayerJoin(handler.getPlayer());
+				benefactorManager.onPlayerJoin(player);
 			}
 		});
 
@@ -332,6 +340,13 @@ public class GoingTheDistance implements ModInitializer {
 
 		LOGGER.info("Champion system initialized with elite mob variants!");
 		LOGGER.info("Champion spawn chance: {}%", (int)(ChampionManager.getDefaultSpawnChance() * 100));
+
+		// Check for Patchouli in-game documentation
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("patchouli")) {
+			LOGGER.info("Patchouli detected! In-game guidebook available.");
+		} else {
+			LOGGER.info("Patchouli not detected. In-game documentation will be available when Patchouli for 1.21.4 is released.");
+		}
 	}
 
 	private static void onWorldTick(ServerWorld world) {
@@ -755,5 +770,68 @@ public class GoingTheDistance implements ModInitializer {
 	public static double getSpawnRateMultiplier(double distanceFromSpawn) {
 		int tier = getDifficultyTier(distanceFromSpawn);
 		return 1.0 + (tier * config.getSpawnRateMultiplierPerTier());
+	}
+
+	/**
+	 * Gives the player the Patchouli guidebook on first join.
+	 * The book is only given once per player.
+	 *
+	 * @param player The player to give the book to
+	 */
+	private static void giveGuidebook(ServerPlayerEntity player) {
+		// Check if Patchouli is loaded
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("patchouli")) {
+			LOGGER.debug("Patchouli not loaded - skipping guidebook");
+			return;
+		}
+
+		// Check if player already has the guidebook
+		String bookId = "going_the_distance:distance_guide";
+		boolean hasBook = false;
+
+		for (ItemStack stack : player.getInventory().main) {
+			if (stack.isEmpty()) continue;
+
+			// Check if this is a Patchouli guide book for our mod using data components
+			NbtComponent customData = stack.get(DataComponentTypes.CUSTOM_DATA);
+			if (customData != null) {
+				net.minecraft.nbt.NbtCompound nbt = customData.copyNbt();
+				if (bookId.equals(nbt.getString("patchouli:book"))) {
+					hasBook = true;
+					break;
+				}
+			}
+		}
+
+		// Give book if player doesn't have it
+		if (!hasBook) {
+			try {
+				// Create Patchouli guide book using Identifier
+				net.minecraft.util.Identifier patchouliBookId = net.minecraft.util.Identifier.of("patchouli", "guide_book");
+				net.minecraft.item.Item patchouliBook = net.minecraft.registry.Registries.ITEM.get(patchouliBookId);
+
+				if (patchouliBook != null && patchouliBook != Items.AIR) {
+					ItemStack bookStack = new ItemStack(patchouliBook);
+
+					// Create NBT compound and set the book ID
+					net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
+					nbt.putString("patchouli:book", bookId);
+
+					// Set custom data component
+					bookStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+
+					// Give book to player
+					if (!player.giveItemStack(bookStack)) {
+						// If inventory is full, drop at player's feet
+						player.dropItem(bookStack, false);
+					}
+
+					player.sendMessage(Text.literal("§6[Guide] §fYou received the Distance Survival Guide! Press your use key while holding it to read."), false);
+					LOGGER.info("Gave {} the Patchouli guidebook", player.getName().getString());
+				}
+			} catch (Exception e) {
+				LOGGER.warn("Failed to give Patchouli guidebook to {}: {}", player.getName().getString(), e.getMessage());
+			}
+		}
 	}
 }

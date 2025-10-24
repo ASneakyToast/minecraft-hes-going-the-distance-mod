@@ -1,0 +1,28 @@
+{
+  "name": "Difficulty Zones",
+  "icon": "minecraft:map",
+  "category": "going_the_distance:mechanics",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Difficulty Zones$()$(br2)The world is divided into 4 major zones, each with distinct challenges and consequences.$(br2)These zones affect death penalties, mob behavior, and available systems."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(2)Zone 1: The Starting Lands$()$(br)$(bold)0-3000 blocks$()$(br2)$(li)Standard mob scaling$(li)No special mechanics$(li)Safe for early exploration$(li)No death penalties$(br2)This is your training ground. Learn the basics before venturing farther."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(6)Zone 2: The Frontier$()$(br)$(bold)3000-5000 blocks$()$(br2)$(li)Champions begin spawning (5%)$(li)Escalation Waves activate$(li)Advanced squad formations$(li)First Safe Haven at 2500 blocks$(br2)$(4)Death Penalty:$()$(li)25% inventory scatter radius$(li)25% XP loss on death"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Zone 3: The Deep Wastes$()$(br)$(bold)5000-8000 blocks$()$(br2)$(li)Frequent waves and champions$(li)Void-touched mobs appear$(li)Harsh death penalties$(br2)$(c)Death Penalty:$()$(li)50% scatter radius$(li)50% XP loss$(li)Empowered mobs for 5 minutes$(li)Grave markers at death location"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(5)Zone 4: The Abyss$()$(br)$(bold)8000+ blocks$()$(br2)$(li)Titan bosses spawn (1% per second)$(li)Maximum difficulty scaling$(li)Extreme spawn rates$(li)Environmental corruption$(br2)$(c)Death Penalty:$()$(li)75% scatter radius$(li)75% XP loss$(li)10% item deletion$(li)Empowered mobs for 10 minutes$(br2)$(italic)Only the bravest dare venture here.$()"
+    }
+  ]
+}

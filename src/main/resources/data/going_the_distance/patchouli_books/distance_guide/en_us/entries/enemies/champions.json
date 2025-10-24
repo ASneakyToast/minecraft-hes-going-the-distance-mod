@@ -1,0 +1,32 @@
+{
+  "name": "Champion Variants",
+  "icon": "minecraft:golden_sword",
+  "category": "going_the_distance:enemies",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Champions$()$(br2)At 3000+ blocks from spawn, elite $(6)Champion$() variants have a 5% chance to spawn instead of regular mobs.$(br2)$(bold)Champion Stats:$()$(li)$(c)3x health$()$(li)$(4)1.5x damage$()$(li)$(6)1.3x movement speed$()$(li)$(e)Glowing effect$()$(li)Enchanted equipment$(li)Guaranteed loot drops"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(c)Blighted Brute$() $(2)(Zombie)$()$(br2)A corrupted zombie infused with dark energy.$(br2)$(bold)Ability:$() $(5)Leap Attack$()$(br)Launches toward the player dealing knockback. Inflicts $(8)Wither I$() for 5 seconds.$(br2)$(bold)Cooldown:$() 5 seconds$(br2)$(italic)Watch for the windup animation!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(6)Cursed Archer$() $(f)(Skeleton)$()$(br2)A skeletal marksman with deadly precision.$(br2)$(bold)Ability:$() $(4)Explosive Arrows$()$(br)Arrows explode on impact, dealing area damage. Direct hits inflict $(7)Slowness II$() for 3 seconds.$(br2)$(bold)Cooldown:$() 3 seconds$(br2)$(italic)Keep moving to avoid the blast radius!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(a)Volatile Bomber$() $(2)(Creeper)$()$(br2)An unstable creeper ready to detonate.$(br2)$(bold)Ability:$() $(4)Enhanced Explosion$()$(br)$(li)1.5x explosion radius$(li)Sets blocks on fire$(li)30% faster movement speed$(br2)$(italic)Don't let it get close!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(5)Broodmother$() $(8)(Spider)$()$(br2)A massive spider accompanied by her offspring.$(br2)$(bold)Abilities:$()$(br)$(4)• Spawns Cave Spiders$() (3 per use)$(br)$(4)• Web Shot$() - Traps player in cobwebs$(br)$(4)• Poison Fangs$() - Inflicts Poison II$(br2)$(bold)Cooldown:$() 8 seconds (spawn)$(br2)$(italic)Focus on the Broodmother first!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(d)Void Reaver$() $(5)(Enderman)$()$(br2)An enderman touched by the void's corruption.$(br2)$(bold)Abilities:$()$(br)$(5)• Teleports the player$() to random nearby location$(br)$(5)• Inflicts Levitation$() for 3 seconds$(br)$(5)• Teleports more frequently$(br2)$(bold)Cooldown:$() 10 seconds$(br2)$(italic)Extremely dangerous - approach with caution!$()"
+    }
+  ]
+}

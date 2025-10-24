@@ -35,6 +35,9 @@
 		"java": ">=21",
 		"fabric-api": "*"
 	},
+	"suggests": {
+		"patchouli": "*"
+	},
 	"custom": {
 		"modmenu": {
 			"badges": ["adventure"]

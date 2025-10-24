@@ -1,0 +1,28 @@
+{
+  "name": "Titan Bosses",
+  "icon": "minecraft:nether_star",
+  "category": "going_the_distance:enemies",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Titan Bosses$()$(br2)At 8000+ blocks from spawn, massive $(c)Titan$() bosses have a 1% chance per second to spawn near players.$(br2)These legendary foes are the ultimate test of your combat prowess.$(br2)$(italic)\"A titan stirs in the distance...\"$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Titan Stats:$()$(br2)$(c)• 10x base health$()$(br)$(4)• 3x base damage$()$(br)$(e)• Diamond equipment$()$(br)$(9)• Resistance II (permanent)$()$(br)$(c)• Strength II (permanent)$()$(br)$(6)• Glowing effect$()$(br)$(5)• Never despawns$()$(br2)$(italic)Titans are mini-raid bosses!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Titan Variants:$()$(br2)$(c)Titan Warlord$()$(br)Zombie variant with massive health$(br2)$(f)Ancient Guardian$()$(br)Skeleton variant with precision$(br2)$(5)Void Reaver$()$(br)Enderman variant (rare)$(br2)$(4)Dread Champion$()$(br)Random elite variant$(br2)$(d)Eternal Sentinel$()$(br)Defensive powerhouse"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Combat Strategy:$()$(br2)$(c)Titans are designed for group combat.$()$(br2)Solo strategies:$(li)$(4)Use terrain$() (pillars, lava)$(li)$(4)Enchanted gear$() (Protection IV, Sharp V)$(li)$(4)Potions$() (Strength, Regen, Absorption)$(li)$(4)Hit-and-run$() tactics$(li)$(4)Ranged combat$() when possible$(br2)Titans deal $(c)lethal damage$() in 2-3 hits!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Loot Rewards:$()$(br2)Defeating a Titan grants:$(li)$(e)Experience orbs$() (100-200 levels)$(li)$(e)Enchanted diamond gear$() (10% drop)$(li)$(e)Rare resources$()$(li)$(e)Achievement progress$()$(br2)$(italic)Worth the risk for the brave!$()$(br2)Titans also count toward combat achievements and unlock special rewards."
+    }
+  ]
+}

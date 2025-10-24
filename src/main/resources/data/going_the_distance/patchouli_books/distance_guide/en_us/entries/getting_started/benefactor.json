@@ -1,0 +1,20 @@
+{
+  "name": "The Benefactor",
+  "icon": "minecraft:emerald",
+  "category": "going_the_distance:getting_started",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)The Benefactor$()$(br2)On your first spawn, a mysterious entity called $(6)The Benefactor$() will appear and offer you a choice of $(bold)10 starter loadouts$() to help you begin your journey.$(br2)Each loadout provides different equipment suited to various playstyles.$(br2)$(italic)Choose wisely - you only get one loadout per world!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Available Loadouts:$()$(br2)$(2)• Explorer:$() Food, compass, maps$(br)$(4)• Miner:$() Iron pickaxe, torches$(br)$(6)• Warrior:$() Iron sword, shield$(br)$(3)• Archer:$() Bow, arrows$(br)$(5)• Builder:$() Building blocks, tools$(br)$(e)• Farmer:$() Seeds, hoe, bread$(br)$(d)• Enchanter:$() Books, lapis$(br)$(1)• Alchemist:$() Brewing stand, bottles$(br)$(c)• Nomad:$() Leather armor, bed$(br)$(9)• Survivor:$() Mixed basics"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Trading with The Benefactor$()$(br2)After your initial loadout choice, The Benefactor may occasionally appear near spawn to offer $(6)trades$() for emeralds.$(br2)These trades provide:$(li)Upgraded equipment$(li)Rare resources$(li)Consumables$(br2)The Benefactor's trades scale with your distance achievements, offering better items as you progress deeper into dangerous territory."
+    }
+  ]
+}

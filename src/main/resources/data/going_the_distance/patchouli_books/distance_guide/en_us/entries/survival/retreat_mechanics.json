@@ -1,0 +1,20 @@
+{
+  "name": "Retreat Mechanics",
+  "icon": "minecraft:golden_apple",
+  "category": "going_the_distance:survival",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Last Stand System$()$(br2)When you're below $(c)30% health$() and $(2)moving toward spawn$(), you gain the $(6)Last Stand$() buff to help you escape dangerous situations.$(br2)$(italic)\"In retreat, there is no shame - only survival.\"$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Last Stand Buff:$()$(br2)$(li)$(c)Strength II$()$(li)$(9)Resistance II$()$(li)$(b)Speed II$()$(li)$(e)Regeneration I$()$(br2)$(bold)Requirements:$()$(br)$(li)Below 30% health$(li)Moving toward spawn (0,0)$(li)Not in combat for 5 seconds"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Strategic Retreat:$()$(br2)Last Stand encourages tactical retreats rather than suicide charges.$(br2)$(4)Tips:$()$(li)Disengage when health is low$(li)Run toward spawn/Safe Havens$(li)Use terrain for cover$(li)Don't re-engage until healed$(li)Stock escape routes with supplies"
+    }
+  ]
+}

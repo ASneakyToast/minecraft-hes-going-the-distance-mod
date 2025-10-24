@@ -1,0 +1,19 @@
+{
+  "name": "He's Going the Distance",
+  "landing_text": "Welcome, traveler. The farther you venture from spawn, the more hostile the world becomes. This guidebook will help you survive the ever-increasing dangers that await you in the distance.$(br2)$(italic)\"You're going the distance, you're going for speed...\"$()",
+  "version": "1",
+  "creative_tab": "going_the_distance",
+  "advancement_namespaces": [
+    "going_the_distance"
+  ],
+  "show_progress": true,
+  "book_texture": "patchouli:textures/gui/book_red.png",
+  "model": "patchouli:book_red",
+  "text_color": "FFFFFF",
+  "header_color": "FF5555",
+  "nameplate_color": "FFAA00",
+  "link_color": "55FFFF",
+  "link_hover_color": "AAFFFF",
+  "use_blocky_font": false,
+  "i18n": true
+}

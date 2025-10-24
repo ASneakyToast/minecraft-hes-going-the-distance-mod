@@ -1,0 +1,20 @@
+{
+  "name": "Starter Loadouts",
+  "icon": "minecraft:chest",
+  "category": "going_the_distance:survival",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Benefactor Loadouts$()$(br2)The Benefactor offers 10 starter loadouts on first spawn. Each loadout provides equipment suited to different playstyles.$(br2)$(c)You can only choose ONE loadout per world!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(2)Explorer:$() Compass, maps, food$(br)$(4)Miner:$() Iron pickaxe, torches$(br)$(c)Warrior:$() Iron sword, shield$(br)$(a)Archer:$() Bow, 64 arrows$(br)$(e)Builder:$() Blocks, tools$(br)$(6)Farmer:$() Seeds, hoe, bread$(br)$(5)Enchanter:$() Books, lapis$(br)$(8)Alchemist:$() Brewing, bottles$(br)$(7)Nomad:$() Leather armor, bed$(br)$(9)Survivor:$() Mixed essentials"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Choosing Wisely:$()$(br2)$(4)New players:$() Survivor or Warrior$(br)$(6)Distance runners:$() Explorer or Nomad$(br)$(c)Combat focus:$() Warrior or Archer$(br)$(2)Resource gathering:$() Miner or Farmer$(br2)Consider your goals before choosing!"
+    }
+  ]
+}

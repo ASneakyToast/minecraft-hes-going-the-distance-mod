@@ -1,0 +1,24 @@
+{
+  "name": "Death Penalties",
+  "icon": "minecraft:skeleton_skull",
+  "category": "going_the_distance:survival",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Death Penalty System$()$(br2)Death becomes increasingly punishing the farther you are from spawn, with penalties scaled by $(c)zone$().$(br2)These penalties make death at extreme distances genuinely costly."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Zone-Based Penalties:$()$(br2)$(2)Zone 1 (0-3000):$() No penalties$(br2)$(6)Zone 2 (3000-5000):$()$(li)25% inventory scatter$(li)25% XP loss$(br2)$(4)Zone 3 (5000-8000):$()$(li)50% scatter, 50% XP$(li)Empowered mobs (5 min)$(li)Grave marker$(br2)$(5)Zone 4 (8000+):$()$(li)75% scatter, 75% XP$(li)10% item deletion$(li)Empowered mobs (10 min)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Empowered Mobs$()$(br2)After dying in Zone 3+, nearby mobs gain:$(li)$(c)+20% damage$()$(li)$(9)+20% health$()$(li)$(b)+10% speed$()$(br2)Duration: 5-10 minutes$(br2)$(italic)Death makes the area even more dangerous!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Grave Markers$()$(br2)In Zone 3+, a $(8)grave marker$() (player skull) spawns at your death location.$(br2)It marks where you died and persists for 10 minutes, helping you navigate back to retrieve items."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Squad Formations",
+  "icon": "minecraft:zombie_head",
+  "category": "going_the_distance:enemies",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Squad System$()$(br2)At 1000+ blocks, mobs have a 40% chance to spawn in coordinated $(6)Squads$() with tactical formations.$(br2)$(bold)Squad Bonus:$()$(br)When 2+ squad members are within 16 blocks, they gain:$(li)$(c)Strength I$()$(li)$(9)Resistance I$()$(br)Squad leaders have a $(e)Glowing$() effect."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(2)Zombie Tank Formation$()$(br)$(bold)1000+ blocks$()$(br2)$(li)4-6 zombies$(li)Defensive formation$(li)High health pool$(br2)$(italic)Strategy:$() Kite them and use ranged attacks to separate the group.$(br2)Tanks are slow but deadly in melee range."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(6)Archer-Tank Formation$()$(br)$(bold)2000+ blocks$()$(br2)$(li)2 skeletons (ranged)$(li)2 zombies (melee)$(br2)$(italic)Strategy:$() Prioritize skeletons first while keeping tanks at bay with knockback.$(br2)The classic combo - stay mobile!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(a)Bomber-Rusher Formation$()$(br)$(bold)3000+ blocks$()$(br2)$(li)3 creepers$(li)2 zombies$(br2)$(italic)Strategy:$() Eliminate creepers from range immediately. Zombies will push you toward the bombers.$(br2)$(c)High priority threat!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Mixed Assault Formation$()$(br)$(bold)3000+ blocks$()$(br2)$(li)1 skeleton$(li)2 zombies$(li)1 spider$(br2)$(italic)Strategy:$() Versatile squad with no clear weakness. Focus fire and control spacing.$(br2)Tests all your combat skills."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(d)Teleport Squad$()$(br)$(bold)5000+ blocks$()$(br2)$(li)2 endermen$(li)1 skeleton$(br2)$(italic)Strategy:$() Avoid eye contact with endermen. Eliminate the skeleton quickly before the chaos begins.$(br2)$(5)Extremely dangerous - prepare an escape route!$()"
+    }
+  ]
+}

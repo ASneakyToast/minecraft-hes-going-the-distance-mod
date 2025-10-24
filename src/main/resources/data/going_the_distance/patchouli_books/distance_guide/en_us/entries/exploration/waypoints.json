@@ -1,0 +1,24 @@
+{
+  "name": "Waypoint Navigation",
+  "icon": "minecraft:recovery_compass",
+  "category": "going_the_distance:exploration",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Waypoint Network$()$(br2)Link multiple $(6)Waystones$() together to create a fast-travel network across vast distances.$(br2)This system is essential for efficient long-distance exploration."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Creating Networks:$()$(br2)$(4)1.$() Place first Waystone$(br)$(4)2.$() Travel 500+ blocks$(br)$(4)3.$() Place second Waystone$(br)$(4)4.$() Waystones auto-link$(br)$(4)5.$() Repeat to extend chain$(br2)Linked waystones show connection status."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Fast Travel:$()$(br2)Right-click a Waystone to see all linked outposts. Select a destination to teleport instantly.$(br2)$(c)Cooldown:$() 5 minutes between uses$(br2)Perfect for supply runs and retreats!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Network Strategy:$()$(br2)$(li)Link Safe Havens$(li)Create main supply route$(li)Build branch networks$(li)Establish retreat paths$(li)Connect gauntlet arenas$(br2)A good network makes distance progression viable!"
+    }
+  ]
+}

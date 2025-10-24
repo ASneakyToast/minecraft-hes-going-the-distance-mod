@@ -1,0 +1,24 @@
+{
+  "name": "Merchant Travelers",
+  "icon": "minecraft:emerald",
+  "category": "going_the_distance:survival",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Merchant System$()$(br2)Every $(6)30 minutes$(), traveling merchants spawn near players at 1000+ blocks, offering $(e)distance-scaled trades$() for emeralds.$(br2)Merchants despawn after 15 minutes, so trade quickly!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Merchant Types:$()$(br2)$(6)Gear Merchant:$()$(br)Weapons, armor, tools$(br2)$(a)Supply Merchant:$()$(br)Food, potions, materials$(br2)$(d)Artifact Merchant:$()$(br)Rare items, enchanted gear$(br2)Trades improve with distance!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Special Items:$()$(br2)$(e)Warding Totem$()$(br)Creates a 20-block safe zone for 5 minutes. Prevents hostile mob spawning. Costs 16 emeralds.$(br2)$(italic)Perfect for emergency situations or building safely!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Merchant Protection:$()$(br2)Merchants can be $(c)vulnerable$() to mob attacks (configurable).$(br2)$(4)Protect them!$() If a merchant dies, you lose access to their trades until the next spawn."
+    }
+  ]
+}

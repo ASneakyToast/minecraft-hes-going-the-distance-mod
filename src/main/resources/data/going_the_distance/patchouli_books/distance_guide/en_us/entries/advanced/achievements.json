@@ -1,0 +1,24 @@
+{
+  "name": "Achievement System",
+  "icon": "minecraft:knowledge_book",
+  "category": "going_the_distance:advanced",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Achievement System$()$(br2)Track your progress with a comprehensive achievement system spanning $(6)4 categories$():$(li)$(c)Distance Milestones$()$(li)$(4)Combat Achievements$()$(li)$(2)Survival Achievements$()$(li)$(e)Exploration Achievements$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Distance Milestones:$()$(br2)$(li)1000 blocks - First Steps$(li)2500 blocks - The Journey Begins$(li)5000 blocks - Into the Deep$(li)7500 blocks - The Frontier$(li)10000 blocks - The Abyss Beckons$(li)15000 blocks - Legend$(li)20000 blocks - Mythic Explorer"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Combat Achievements:$()$(br2)$(li)Defeat first Champion$(li)Survive first Wave$(li)Defeat Titan boss$(li)Kill 100 scaled mobs$(li)Defeat all Champion types$(li)Survive 10 waves$(li)Defeat all Gauntlet arenas"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Survival & Exploration:$()$(br2)$(2)Survival:$()$(li)Discover Safe Haven$(li)Trigger Last Stand$(li)Survive death in Zone 4$(li)Use Warding Totem$(br2)$(e)Exploration:$()$(li)Build 5 outposts$(li)Link 3 waystones$(li)Complete outpost chain$(li)Reach all 4 cardinal directions"
+    }
+  ]
+}

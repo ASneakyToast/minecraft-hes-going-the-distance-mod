@@ -1,0 +1,20 @@
+{
+  "name": "Welcome to the Distance",
+  "icon": "minecraft:written_book",
+  "category": "going_the_distance:getting_started",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)He's Going the Distance$()$(br2)In this mod, the world becomes progressively more dangerous the farther you travel from spawn (coordinates 0,0).$(br2)$(italic)Distance = sqrt(X² + Z²)$()$(br2)The Y coordinate (height) doesn't matter - only horizontal distance counts."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "As you venture outward, you'll face:$(li)Stronger, faster, and tankier mobs$(li)Dramatically increased spawn rates$(li)Elite Champion variants$(li)Coordinated Squad formations$(li)Escalation Wave assaults$(li)Titan bosses at extreme distances$(br)But don't worry - you'll also find Safe Havens, helpful merchants, and powerful artifacts to aid your journey."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Key Features:$()$(br2)$(4)• Distance-Based Scaling$()$(br)Every 500 blocks = 1 tier$(br)Health, damage, and spawn rates increase$(br2)$(4)• Safe Havens$()$(br)Regeneration zones every 2500 blocks$(br2)$(4)• Starter Loadouts$()$(br)Choose from The Benefactor on first spawn$(br2)$(4)• Dynamic Events$()$(br)Waves, squads, merchants, artifacts"
+    }
+  ]
+}

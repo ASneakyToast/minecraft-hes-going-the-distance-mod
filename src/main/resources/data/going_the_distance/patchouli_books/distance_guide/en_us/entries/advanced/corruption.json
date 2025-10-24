@@ -1,0 +1,24 @@
+{
+  "name": "Environmental Corruption",
+  "icon": "minecraft:sculk",
+  "category": "going_the_distance:advanced",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Corruption System$()$(br2)At 7000+ blocks, the $(5)void's corruption$() becomes visible, manifesting as environmental effects that intensify with distance.$(br2)$(italic)\"The void seeps into reality itself...\"$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Corruption Effects:$()$(br2)$(5)Visual:$()$(br)$(li)Purple particle effects$(li)Sky darkening$(li)Fog intensification$(br2)$(8)Audio:$()$(br)$(li)Ambient whispers$(li)Eerie sounds$(li)Distorted audio$(br2)Effects scale with distance and can be configured."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Intensity Scaling:$()$(br2)$(6)7000-8000 blocks:$()$(br)Mild corruption effects$(br2)$(4)8000-10000 blocks:$()$(br)Moderate corruption$(br2)$(5)10000+ blocks:$()$(br)Severe corruption$(br)Reality itself begins to break down$(br2)$(italic)No mechanical effects - purely atmospheric!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Configuration:$()$(br2)All corruption effects can be disabled or adjusted in the config:$(li)Toggle sky effects$(li)Toggle particles$(li)Toggle sounds$(li)Adjust intensity multiplier$(br2)Customize your experience!"
+    }
+  ]
+}

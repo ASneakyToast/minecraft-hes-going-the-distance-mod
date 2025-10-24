@@ -1,0 +1,24 @@
+{
+  "name": "Gauntlet Arenas",
+  "icon": "minecraft:iron_bars",
+  "category": "going_the_distance:exploration",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Gauntlet Encounter System$()$(br2)At specific distance milestones, you'll discover $(c)Gauntlet Arenas$() - challenging combat encounters with valuable rewards.$(br2)$(italic)\"Test your mettle in the arena...\"$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Arena Locations:$()$(br2)$(6)The Approach$() - 3000 blocks$(br)$(e)The Crucible$() - 5000 blocks$(br)$(4)The Gauntlet$() - 6500 blocks$(br)$(c)The Colosseum$() - 8000 blocks$(br)$(5)The Abyss$() - 10000 blocks$(br2)Each arena increases in difficulty."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Arena Rules:$()$(br2)$(li)Single-player challenge$(li)No building/breaking blocks$(li)Barriers prevent escape$(li)Waves of scaled enemies$(li)3 lives per attempt$(li)30-minute retry cooldown$(br2)Prepare thoroughly before entering!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Rewards:$()$(br2)$(li)Unique enchanted gear$(li)Rare resources$(li)Massive XP$(li)Achievement progress$(li)Bragging rights$(br2)Completing all 5 arenas grants a special title and reward!"
+    }
+  ]
+}

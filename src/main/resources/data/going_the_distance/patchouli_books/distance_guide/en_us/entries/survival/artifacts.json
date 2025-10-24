@@ -1,0 +1,24 @@
+{
+  "name": "Artifact Power-Ups",
+  "icon": "minecraft:nether_star",
+  "category": "going_the_distance:survival",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Artifact System$()$(br2)At 2000+ blocks, glowing $(e)Artifact$() items spawn near players, providing temporary $(6)power-ups$().$(br2)Spawn rate increases dramatically at 5000+ blocks.$(br2)$(italic)Artifacts glow and float in the air!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Artifact Types:$()$(br2)$(c)Combat Artifacts:$()$(br)Strength, Resistance, Absorption$(br)Duration: 30-60 seconds$(br2)$(b)Utility Artifacts:$()$(br)Speed, Jump Boost, Night Vision$(br)Duration: 60-120 seconds$(br2)$(a)Rare Artifacts:$()$(br)Regeneration IV, Fire Resistance$(br)Duration: 30-45 seconds"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Spawn Mechanics:$()$(br2)$(2)2000-5000 blocks:$()$(br)0.5% per second (rare)$(br2)$(4)5000+ blocks:$()$(br)2% per second (common)$(br2)Artifacts spawn 10-30 blocks from the player and persist for 30 seconds before despawning."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Strategy:$()$(br2)$(li)Pick up artifacts before combat$(li)Save rare artifacts for waves$(li)Combine with Last Stand for escape$(li)Share with teammates$(br2)$(italic)Artifacts can turn the tide of battle!$()"
+    }
+  ]
+}

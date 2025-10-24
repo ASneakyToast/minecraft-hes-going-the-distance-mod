@@ -1,0 +1,20 @@
+{
+  "name": "Mob Scaling",
+  "icon": "minecraft:iron_sword",
+  "category": "going_the_distance:mechanics",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Mob Scaling System$()$(br2)Every mob that spawns has its stats scaled based on distance from spawn.$(br2)$(bold)Per Tier (500 blocks):$()$(li)$(c)+1.0 max health$()$(li)$(4)+0.3 attack damage$()$(li)$(6)+1.0 spawn rate multiplier$()$(br)Mob speed remains constant to keep combat fair."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Scaling Examples$()$(br2)$(2)Zombie at Tier 0 (0 blocks):$()$(br)20 HP, 3 damage$(br2)$(6)Zombie at Tier 5 (2500 blocks):$()$(br)30 HP, 4.5 damage$(br2)$(4)Zombie at Tier 10 (5000 blocks):$()$(br)40 HP, 6 damage$(br2)$(5)Zombie at Tier 20 (10000 blocks):$()$(br)60 HP, 9 damage$(br2)These multipliers stack with Champion and Squad bonuses!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Spawn Rate Scaling$()$(br2)As you travel farther, not only do mobs get stronger, but they also spawn $(italic)much more frequently$().$(br2)At Tier 10 (5000 blocks), the game spawns $(6)8 extra mobs per second$() around you.$(br2)At extreme distances (8000+ blocks), you may face near-constant combat with up to 10+ mobs spawning every second."
+    }
+  ]
+}

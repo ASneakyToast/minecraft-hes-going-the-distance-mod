@@ -1,0 +1,28 @@
+{
+  "name": "Safe Haven Structures",
+  "icon": "minecraft:beacon",
+  "category": "going_the_distance:survival",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Safe Haven System$()$(br2)Every $(6)2500 blocks$() from spawn, procedurally generated $(2)Safe Haven$() platforms spawn to provide respite from the relentless danger.$(br2)These stone platforms offer a $(a)50-block safe zone$() where you can rest and recover."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Safe Haven Features:$()$(br2)$(li)$(2)10x10 stone platform$()$(li)$(e)Beacon pillar$() (marks location)$(li)$(a)50-block safe zone$()$(li)$(c)Regeneration II$() effect$(li)$(6)Hostile mob spawn prevention$()$(br2)Locations: 2500, 5000, 7500, 10000, etc."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Safe Zone Benefits:$()$(br2)Within the 50-block radius:$(li)No hostile mobs spawn$(li)Regeneration II (continuous)$(li)Safe area for building$(li)Strategic rest point$(br2)$(italic)Tip:$() Build your forward bases at Safe Havens for maximum safety!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Discovery Achievement:$()$(br2)When you discover a Safe Haven for the first time, you'll receive:$(li)Chat notification$(li)Sound alert$(li)Achievement progress$(br2)The game tracks all discovered Safe Havens, so you can navigate between them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Strategic Usage:$()$(br2)$(4)Build Supply Depots:$()$(br)Store extra gear and supplies$(br2)$(4)Create Forward Bases:$()$(br)Use as staging points for exploration$(br2)$(4)Emergency Retreat:$()$(br)Flee here when overwhelmed$(br2)$(4)Respawn Anchors:$()$(br)Set respawn points at Safe Havens"
+    }
+  ]
+}

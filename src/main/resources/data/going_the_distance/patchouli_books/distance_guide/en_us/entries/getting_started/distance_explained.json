@@ -1,0 +1,20 @@
+{
+  "name": "Understanding Distance",
+  "icon": "minecraft:compass",
+  "category": "going_the_distance:getting_started",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)How Distance Works$()$(br2)Distance is calculated from world spawn (0,0) using the formula:$(br2)$(italic)Distance = sqrt(X² + Z²)$()$(br2)This creates concentric circles of increasing difficulty radiating outward from spawn.$(br2)The Y coordinate (height) is $(bold)ignored$() - whether you're at bedrock or build height, only your XZ position matters."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Difficulty Tiers$()$(br2)Every $(6)500 blocks$() = 1 tier$(br2)$(2)Tier 0:$() 0-499 blocks$(br)$(2)Tier 1:$() 500-999 blocks$(br)$(2)Tier 2:$() 1000-1499 blocks$(br)$(2)Tier 3:$() 1500-1999 blocks$(br)...and so on$(br2)At Tier 10 (5000 blocks), mobs have:$(li)6x health$(li)4x damage$(li)9x spawn rate"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Difficulty Zones$()$(br2)$(2)Zone 1:$() 0-3000 blocks$(br)Early game, manageable scaling$(br2)$(6)Zone 2:$() 3000-5000 blocks$(br)Champions spawn, waves begin$(br)Death penalty: 25% scatter, 25% XP loss$(br2)$(4)Zone 3:$() 5000-8000 blocks$(br)Advanced squads, harsh penalties$(br)Death: 50% scatter, 50% XP, mob buffs$(br2)$(5)Zone 4:$() 8000+ blocks$(br)Titans, maximum difficulty$(br)Death: 75% scatter, 75% XP, 10% item loss"
+    }
+  ]
+}

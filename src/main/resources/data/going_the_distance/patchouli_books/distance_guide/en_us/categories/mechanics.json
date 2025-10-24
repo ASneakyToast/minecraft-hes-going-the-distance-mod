@@ -1,0 +1,6 @@
+{
+  "name": "Core Mechanics",
+  "description": "Understand how distance affects mob scaling, spawn rates, and difficulty progression.",
+  "icon": "minecraft:zombie_head",
+  "sortnum": 1
+}

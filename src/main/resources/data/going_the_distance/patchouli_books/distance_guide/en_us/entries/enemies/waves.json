@@ -1,0 +1,28 @@
+{
+  "name": "Escalation Waves",
+  "icon": "minecraft:bell",
+  "category": "going_the_distance:enemies",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Escalation Wave System$()$(br2)At 3000+ blocks, coordinated $(c)Escalation Waves$() occur every $(6)2 minutes$().$(br2)Waves consist of multiple squads spawning simultaneously in a coordinated assault.$(br2)$(italic)\"Prepare yourself - an escalation wave approaches...\"$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Wave Phases:$()$(br2)$(6)Warning Phase$() (30 seconds)$(br)$(li)Chat warning$(li)Sound alert$(li)Visual countdown$(li)Escalating effects (Speed, Regeneration)$(br2)$(c)Assault Phase$() (60 seconds)$(br)$(li)Multiple squads spawn$(li)Coordinated attacks$(li)High difficulty"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Wave Progression:$()$(br2)Every $(6)10 waves$(), a $(4)Boss Wave$() occurs with:$(li)Mini-boss mob (2x stats)$(li)Larger squad sizes$(li)Better loot rewards$(br2)Wave difficulty increases based on:$(li)Your distance from spawn$(li)Wave number$(li)Time survived"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Breathing Room$()$(br2)After each wave ends, you receive a $(2)30-second breathing room$() period with:$(li)$(a)75% reduced spawn rate$()$(li)No champions or squads$(li)No new waves$(br2)Use this time to:$(li)Heal and eat$(li)Repair equipment$(li)Reposition strategically$(li)Loot dropped items"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Wave Survival Tips:$()$(br2)$(4)1.$() Build a defendable position$(br)$(4)2.$() Stock up on food and potions$(br)$(4)3.$() Use terrain to your advantage$(br)$(4)4.$() Focus fire on priority targets$(br)$(4)5.$() Keep moving - don't get surrounded$(br)$(4)6.$() Have an escape route$(br)$(4)7.$() Use the breathing room wisely"
+    }
+  ]
+}

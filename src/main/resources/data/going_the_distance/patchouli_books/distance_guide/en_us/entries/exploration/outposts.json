@@ -1,0 +1,24 @@
+{
+  "name": "Supply Outposts",
+  "icon": "going_the_distance:waystone",
+  "category": "going_the_distance:exploration",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Supply Outpost System$()$(br2)Build $(6)Waystones$() to create supply outposts that form a defensive network across the distance.$(br2)Outposts provide safe zones and fast travel between linked waystones."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Waystone Features:$()$(br2)$(li)500 HP (25 hearts)$(li)Creates 20-block safe zone$(li)Links to nearby waystones$(li)Fast travel between outposts$(li)Max 10 outposts per player$(br2)Waystones must be $(6)500 blocks apart$() to form chains."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Siege Events$()$(br2)Every $(c)15 minutes$(), outposts face coordinated $(4)sieges$() with:$(li)Multiple enemy waves$(li)Increased spawn rates$(li)Target: Destroy the Waystone$(br2)$(c)Defend your outposts!$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Strategic Usage:$()$(br2)$(li)Build supply chains$(li)Create retreat paths$(li)Establish forward bases$(li)Enable quick travel$(li)Link Safe Havens$(br2)Outposts are key to long-distance exploration!"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Configuration Guide",
+  "icon": "minecraft:writable_book",
+  "category": "going_the_distance:advanced",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Mod Configuration$()$(br2)Customize your experience with extensive config options. Access the config through $(6)Mod Menu$() or edit the JSON file directly.$(br2)Location: $(italic)config/going_the_distance.json$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Core Settings:$()$(br2)$(li)Base distance (tier size)$(li)Health/damage/spawn multipliers$(li)Max spawn rate cap$(li)Mob progression thresholds$(br2)$(bold)Presets Available:$()$(br)Classic, Moderate, Hard, Nightmare, Custom"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)System Toggles:$()$(br2)Enable/disable any system:$(li)Champions$(li)Squads$(li)Waves$(li)Safe Havens$(li)Retreat Mechanics$(li)Death Penalties$(li)Artifacts$(li)Merchants$(li)Outposts$(li)Gauntlets$(li)Benefactor$(li)Corruption"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Fine-Tuning:$()$(br2)Adjust specific values:$(li)Wave interval$(li)Safe Haven spacing$(li)Merchant spawn rate$(li)Champion spawn chance$(li)Squad spawn chance$(li)Artifact spawn rates$(li)Death penalty severity$(li)Corruption intensity$(br2)Create your perfect challenge!"
+    }
+  ]
+}

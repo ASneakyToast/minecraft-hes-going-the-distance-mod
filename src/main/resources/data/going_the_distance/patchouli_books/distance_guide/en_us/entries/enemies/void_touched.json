@@ -1,0 +1,24 @@
+{
+  "name": "Void-Touched Mobs",
+  "icon": "minecraft:ender_pearl",
+  "category": "going_the_distance:enemies",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Void-Touched$()$(br2)At extreme distances, the void's corruption seeps into the world, transforming undead mobs into $(5)Void-Touched$() variants.$(br2)These corrupted creatures are no longer bound by natural laws."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Void-Touched Properties:$()$(br2)$(5)Sunlight Immunity$()$(br)Zombies, skeletons, and strays $(italic)no longer burn$() in sunlight.$(br2)This means:$(li)No safe time during the day$(li)24/7 combat at extreme distances$(li)Undead mobs freely roam$(br2)$(italic)\"The void consumes all light...\"$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Identification:$()$(br2)Void-Touched mobs appear visually identical to normal mobs, but you can identify them by:$(li)Not burning at dawn$(li)Standing in direct sunlight$(li)Purple particle effects (if corruption is enabled)$(br2)$(c)All mobs at extreme distances are Void-Touched by default.$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Combat Strategy:$()$(br2)Since sunlight no longer protects you:$(br2)$(4)1.$() Build secure shelters$(br)$(4)2.$() Use artificial lighting$(br)$(4)3.$() Never assume you're safe$(br)$(4)4.$() Sleep becomes a liability$(br)$(4)5.$() Consider underground bases$(br2)The farther you go, the more the rules change."
+    }
+  ]
+}
