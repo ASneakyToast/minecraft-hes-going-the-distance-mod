@@ -168,4 +168,55 @@ public class MerchantItems {
         NbtCompound nbt = customData.copyNbt();
         return "DistanceLoreBook".equals(nbt.getString("MerchantItem"));
     }
+
+    /**
+     * Creates a Survivor's Token item.
+     * One-time emergency healing item awarded for successful retreat achievement.
+     * Right-click when below 50% health to fully heal + gain temporary buffs.
+     */
+    public static ItemStack createSurvivorsToken() {
+        ItemStack stack = new ItemStack(Items.GOLDEN_APPLE);
+
+        // Set custom name
+        stack.set(DataComponentTypes.CUSTOM_NAME,
+            Text.literal("Survivor's Token").formatted(Formatting.GOLD, Formatting.BOLD));
+
+        // Add enchantment glint
+        stack.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
+
+        // Add lore
+        List<Text> lore = new ArrayList<>();
+        lore.add(Text.literal("Right-click when below 50% health").formatted(Formatting.GRAY, Formatting.ITALIC));
+        lore.add(Text.literal(""));
+        lore.add(Text.literal("Emergency Healing:").formatted(Formatting.YELLOW));
+        lore.add(Text.literal("• Full health restoration").formatted(Formatting.GREEN));
+        lore.add(Text.literal("• Regeneration II (10s)").formatted(Formatting.GREEN));
+        lore.add(Text.literal("• Absorption II (20s)").formatted(Formatting.GREEN));
+        lore.add(Text.literal(""));
+        lore.add(Text.literal("⚠ ONE TIME USE ONLY").formatted(Formatting.RED, Formatting.BOLD));
+        lore.add(Text.literal(""));
+        lore.add(Text.literal("Earned by surviving a desperate").formatted(Formatting.DARK_GRAY, Formatting.ITALIC));
+        lore.add(Text.literal("retreat from the deep wastes.").formatted(Formatting.DARK_GRAY, Formatting.ITALIC));
+        stack.set(DataComponentTypes.LORE, new LoreComponent(lore));
+
+        // Add custom NBT for identification
+        NbtCompound nbt = new NbtCompound();
+        nbt.putString("MerchantItem", "SurvivorsToken");
+        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+
+        return stack;
+    }
+
+    /**
+     * Checks if an item stack is a Survivor's Token.
+     */
+    public static boolean isSurvivorsToken(ItemStack stack) {
+        NbtComponent customData = stack.get(DataComponentTypes.CUSTOM_DATA);
+        if (customData == null) {
+            return false;
+        }
+
+        NbtCompound nbt = customData.copyNbt();
+        return "SurvivorsToken".equals(nbt.getString("MerchantItem"));
+    }
 }

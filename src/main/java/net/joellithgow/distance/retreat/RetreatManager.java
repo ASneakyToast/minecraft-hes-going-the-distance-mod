@@ -109,7 +109,24 @@ public class RetreatManager {
                 if (!data.hasSurvivorsToken()) {
                     data.grantSurvivorsToken();
                     player.sendMessage(Text.literal("§6§l⚡ SURVIVOR'S TOKEN EARNED! §r§7Right-click to heal when in dire need."), false);
-                    // TODO: Give actual item (will need custom item implementation)
+
+                    // Give physical item
+                    net.minecraft.item.ItemStack tokenStack = net.joellithgow.distance.merchants.MerchantItems.createSurvivorsToken();
+
+                    // Try to add to inventory, drop at feet if full
+                    if (!player.getInventory().insertStack(tokenStack)) {
+                        // Inventory full, drop at player's feet
+                        net.minecraft.entity.ItemEntity itemEntity = new net.minecraft.entity.ItemEntity(
+                            world,
+                            player.getX(),
+                            player.getY(),
+                            player.getZ(),
+                            tokenStack
+                        );
+                        itemEntity.setPickupDelay(0); // Can be picked up immediately
+                        world.spawnEntity(itemEntity);
+                        player.sendMessage(Text.literal("§eInventory full! Survivor's Token dropped at your feet."), true);
+                    }
                 }
 
                 GoingTheDistance.LOGGER.info("Player {} earned 'Lived to Fight Another Day' achievement!",
