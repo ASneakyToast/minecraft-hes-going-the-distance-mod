@@ -1,0 +1,45 @@
+# Gradle
+.gradle/
+build/
+out/
+bin/
+
+# Fabric/Loom
+run/
+.fabric/
+remappedSrc/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Eclipse
+*.launch
+
+# macOS
+.DS_Store
+
+# Local config
+.claude/settings.local.json
+
+# Logs
+*.log
+
+# Compiled files
+*.class
+
+# Package files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Ignore markdown documentation files (uncomment to track them)
+# *.md
