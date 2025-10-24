@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 import net.joellithgow.distance.GoingTheDistance;
+import net.joellithgow.distance.config.MobProgressionPreset.MobThresholds;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,14 +22,14 @@ public class DistanceConfig {
 			.resolve("going_the_distance.json");
 
 	// Distance scaling (every X blocks = 1 tier increase)
-	private double baseDistance = 500.0;
+	private double baseDistance = 150.0;
 
 	// Mob stat multipliers per tier
-	private double healthMultiplierPerTier = 0.5;  // +50% health per tier
-	private double damageMultiplierPerTier = 0.3;  // +30% damage per tier
+	private double healthMultiplierPerTier = 0.15;  // +15% health per tier
+	private double damageMultiplierPerTier = 0.1;  // +10% damage per tier
 
 	// Spawn rate multiplier per tier
-	private double spawnRateMultiplierPerTier = 0.8;  // +80% spawn rate per tier (very aggressive)
+	private double spawnRateMultiplierPerTier = 0.25;  // +25% spawn rate per tier (smooth gradient)
 
 	// Maximum multipliers (to prevent insane values at extreme distances)
 	private double maxHealthMultiplier = 20.0;  // Max 20x health
@@ -36,7 +37,7 @@ public class DistanceConfig {
 	private double maxSpawnRateMultiplier = 50.0;  // Max 50x spawn rate
 
 	// Wave system configuration
-	private double minDistanceForWaves = 3000.0;  // Distance to start wave system
+	private double minDistanceForWaves = 1500.0;  // Distance to start wave system
 	private int waveIntervalSeconds = 120;  // Time between waves (2 minutes)
 	private int breathingRoomSeconds = 30;  // Reduced spawning after wave
 	private int minWaveSize = 5;  // Minimum mobs per wave
@@ -51,7 +52,7 @@ public class DistanceConfig {
 	private boolean safeHavensEnabled = true;  // Enable/disable safe haven generation
 	private int safeHavenInterval = 2500;  // Blocks between safe havens
 	private int safeZoneRadius = 50;  // Radius of safe zone protection
-	private int safeHavenMinDistance = 2000;  // Minimum distance from spawn for first haven
+	private int safeHavenMinDistance = 1000;  // Minimum distance from spawn for first haven
 	private int regenerationAmplifier = 0;  // Regeneration buff level (0 = Regen I, 1 = Regen II)
 
 	// Retreat Mechanics system configuration
@@ -70,7 +71,7 @@ public class DistanceConfig {
 
 	// Artifact system configuration
 	private boolean artifactsEnabled = true;  // Enable/disable artifact power-up system
-	private double artifactMinDistance = 3000.0;  // Minimum distance for artifact spawns
+	private double artifactMinDistance = 1500.0;  // Minimum distance for artifact spawns
 	private double artifactSpawnChanceNormal = 0.005;  // Normal spawn chance per second (3000-7999 blocks)
 	private double artifactSpawnChanceHigh = 0.014;  // High spawn chance per second (8000+ blocks)
 	private int artifactDespawnMinutes = 5;  // Minutes before uncollected artifacts despawn
@@ -106,6 +107,14 @@ public class DistanceConfig {
 	private int gauntletRetryCooldownMinutes = 10;  // Minutes before can retry failed gauntlet
 	private boolean gauntletBarriers = true;  // Enable/disable arena barriers (prevent escape)
 	private double gauntletLootMultiplier = 1.0;  // Multiplier for gauntlet loot quantity (0.5-2.0)
+
+	// Benefactor Starter Loadout system configuration
+	private boolean benefactorEnabled = true;  // Enable/disable The Benefactor starter loadout system
+	private int benefactorSpawnDelayTicks = 40;  // Delay in ticks before spawning benefactor (40 = 2 seconds)
+
+	// Mob Progression system configuration
+	private String mobProgressionPreset = "BALANCED";  // Preset for mob progression thresholds
+	private double progressionSpeedMultiplier = 1.0;  // Speed multiplier for CUSTOM preset (0.1-5.0)
 
 	/**
 	 * Loads the configuration from file, or creates a default one if it doesn't exist.
@@ -386,5 +395,371 @@ public class DistanceConfig {
 
 	public double getGauntletLootMultiplier() {
 		return gauntletLootMultiplier;
+	}
+
+	public boolean isBenefactorEnabled() {
+		return benefactorEnabled;
+	}
+
+	public int getBenefactorSpawnDelayTicks() {
+		return benefactorSpawnDelayTicks;
+	}
+
+	public String getMobProgressionPreset() {
+		return mobProgressionPreset;
+	}
+
+	public double getProgressionSpeedMultiplier() {
+		return progressionSpeedMultiplier;
+	}
+
+	/**
+	 * Gets the actual mob spawn thresholds based on the current preset and multiplier.
+	 *
+	 * @return MobThresholds containing distances for each mob type
+	 */
+	public MobThresholds getMobThresholds() {
+		try {
+			MobProgressionPreset preset = MobProgressionPreset.valueOf(mobProgressionPreset);
+
+			// If CUSTOM mode, apply multiplier to BALANCED base values
+			if (preset == MobProgressionPreset.CUSTOM) {
+				return MobProgressionPreset.BALANCED.applyMultiplier(progressionSpeedMultiplier);
+			}
+
+			// Otherwise return preset's fixed values
+			return preset.getThresholds();
+		} catch (IllegalArgumentException e) {
+			// Fallback to BALANCED if preset name is invalid
+			GoingTheDistance.LOGGER.warn("Invalid mob progression preset '{}', falling back to BALANCED", mobProgressionPreset);
+			return MobProgressionPreset.BALANCED.getThresholds();
+		}
+	}
+
+	// Setters
+
+	public void setBaseDistance(double baseDistance) {
+		this.baseDistance = baseDistance;
+		save();
+	}
+
+	public void setHealthMultiplierPerTier(double healthMultiplierPerTier) {
+		this.healthMultiplierPerTier = healthMultiplierPerTier;
+		save();
+	}
+
+	public void setDamageMultiplierPerTier(double damageMultiplierPerTier) {
+		this.damageMultiplierPerTier = damageMultiplierPerTier;
+		save();
+	}
+
+	public void setSpawnRateMultiplierPerTier(double spawnRateMultiplierPerTier) {
+		this.spawnRateMultiplierPerTier = spawnRateMultiplierPerTier;
+		save();
+	}
+
+	public void setMaxHealthMultiplier(double maxHealthMultiplier) {
+		this.maxHealthMultiplier = maxHealthMultiplier;
+		save();
+	}
+
+	public void setMaxDamageMultiplier(double maxDamageMultiplier) {
+		this.maxDamageMultiplier = maxDamageMultiplier;
+		save();
+	}
+
+	public void setMaxSpawnRateMultiplier(double maxSpawnRateMultiplier) {
+		this.maxSpawnRateMultiplier = maxSpawnRateMultiplier;
+		save();
+	}
+
+	public void setMinDistanceForWaves(double minDistanceForWaves) {
+		this.minDistanceForWaves = minDistanceForWaves;
+		save();
+	}
+
+	public void setWaveIntervalSeconds(int waveIntervalSeconds) {
+		this.waveIntervalSeconds = waveIntervalSeconds;
+		save();
+	}
+
+	public void setBreathingRoomSeconds(int breathingRoomSeconds) {
+		this.breathingRoomSeconds = breathingRoomSeconds;
+		save();
+	}
+
+	public void setMinWaveSize(int minWaveSize) {
+		this.minWaveSize = minWaveSize;
+		save();
+	}
+
+	public void setMaxWaveSize(int maxWaveSize) {
+		this.maxWaveSize = maxWaveSize;
+		save();
+	}
+
+	public void setBossWaveInterval(int bossWaveInterval) {
+		this.bossWaveInterval = bossWaveInterval;
+		save();
+	}
+
+	public void setSquadSpawnChance(double squadSpawnChance) {
+		this.squadSpawnChance = squadSpawnChance;
+		save();
+	}
+
+	public void setSquadBonusStrength(int squadBonusStrength) {
+		this.squadBonusStrength = squadBonusStrength;
+		save();
+	}
+
+	public void setSafeHavensEnabled(boolean safeHavensEnabled) {
+		this.safeHavensEnabled = safeHavensEnabled;
+		save();
+	}
+
+	public void setSafeHavenInterval(int safeHavenInterval) {
+		this.safeHavenInterval = safeHavenInterval;
+		save();
+	}
+
+	public void setSafeZoneRadius(int safeZoneRadius) {
+		this.safeZoneRadius = safeZoneRadius;
+		save();
+	}
+
+	public void setSafeHavenMinDistance(int safeHavenMinDistance) {
+		this.safeHavenMinDistance = safeHavenMinDistance;
+		save();
+	}
+
+	public void setRegenerationAmplifier(int regenerationAmplifier) {
+		this.regenerationAmplifier = regenerationAmplifier;
+		save();
+	}
+
+	public void setRetreatMechanicsEnabled(boolean retreatMechanicsEnabled) {
+		this.retreatMechanicsEnabled = retreatMechanicsEnabled;
+		save();
+	}
+
+	public void setDeathPenaltiesEnabled(boolean deathPenaltiesEnabled) {
+		this.deathPenaltiesEnabled = deathPenaltiesEnabled;
+		save();
+	}
+
+	public void setLastStandHealthThreshold(double lastStandHealthThreshold) {
+		this.lastStandHealthThreshold = lastStandHealthThreshold;
+		save();
+	}
+
+	public void setZone2ScatterRadiusMultiplier(double zone2ScatterRadiusMultiplier) {
+		this.zone2ScatterRadiusMultiplier = zone2ScatterRadiusMultiplier;
+		save();
+	}
+
+	public void setZone3ScatterRadiusMultiplier(double zone3ScatterRadiusMultiplier) {
+		this.zone3ScatterRadiusMultiplier = zone3ScatterRadiusMultiplier;
+		save();
+	}
+
+	public void setZone4ScatterRadiusMultiplier(double zone4ScatterRadiusMultiplier) {
+		this.zone4ScatterRadiusMultiplier = zone4ScatterRadiusMultiplier;
+		save();
+	}
+
+	public void setZone2XpLossPercent(float zone2XpLossPercent) {
+		this.zone2XpLossPercent = zone2XpLossPercent;
+		save();
+	}
+
+	public void setZone3XpLossPercent(float zone3XpLossPercent) {
+		this.zone3XpLossPercent = zone3XpLossPercent;
+		save();
+	}
+
+	public void setZone4XpLossPercent(float zone4XpLossPercent) {
+		this.zone4XpLossPercent = zone4XpLossPercent;
+		save();
+	}
+
+	public void setZone3MobEmpowermentDuration(int zone3MobEmpowermentDuration) {
+		this.zone3MobEmpowermentDuration = zone3MobEmpowermentDuration;
+		save();
+	}
+
+	public void setZone4MobEmpowermentDuration(int zone4MobEmpowermentDuration) {
+		this.zone4MobEmpowermentDuration = zone4MobEmpowermentDuration;
+		save();
+	}
+
+	public void setZone4ItemDeletionChance(float zone4ItemDeletionChance) {
+		this.zone4ItemDeletionChance = zone4ItemDeletionChance;
+		save();
+	}
+
+	public void setArtifactsEnabled(boolean artifactsEnabled) {
+		this.artifactsEnabled = artifactsEnabled;
+		save();
+	}
+
+	public void setArtifactMinDistance(double artifactMinDistance) {
+		this.artifactMinDistance = artifactMinDistance;
+		save();
+	}
+
+	public void setArtifactSpawnChanceNormal(double artifactSpawnChanceNormal) {
+		this.artifactSpawnChanceNormal = artifactSpawnChanceNormal;
+		save();
+	}
+
+	public void setArtifactSpawnChanceHigh(double artifactSpawnChanceHigh) {
+		this.artifactSpawnChanceHigh = artifactSpawnChanceHigh;
+		save();
+	}
+
+	public void setArtifactDespawnMinutes(int artifactDespawnMinutes) {
+		this.artifactDespawnMinutes = artifactDespawnMinutes;
+		save();
+	}
+
+	public void setCorruptionEnabled(boolean corruptionEnabled) {
+		this.corruptionEnabled = corruptionEnabled;
+		save();
+	}
+
+	public void setCorruptionSkyEffects(boolean corruptionSkyEffects) {
+		this.corruptionSkyEffects = corruptionSkyEffects;
+		save();
+	}
+
+	public void setCorruptionParticles(boolean corruptionParticles) {
+		this.corruptionParticles = corruptionParticles;
+		save();
+	}
+
+	public void setCorruptionSounds(boolean corruptionSounds) {
+		this.corruptionSounds = corruptionSounds;
+		save();
+	}
+
+	public void setCorruptionIntensityMultiplier(double corruptionIntensityMultiplier) {
+		this.corruptionIntensityMultiplier = corruptionIntensityMultiplier;
+		save();
+	}
+
+	public void setCorruptionParticleDensity(double corruptionParticleDensity) {
+		this.corruptionParticleDensity = corruptionParticleDensity;
+		save();
+	}
+
+	public void setMerchantsEnabled(boolean merchantsEnabled) {
+		this.merchantsEnabled = merchantsEnabled;
+		save();
+	}
+
+	public void setMerchantSpawnIntervalMinutes(int merchantSpawnIntervalMinutes) {
+		this.merchantSpawnIntervalMinutes = merchantSpawnIntervalMinutes;
+		save();
+	}
+
+	public void setMerchantDespawnMinutes(int merchantDespawnMinutes) {
+		this.merchantDespawnMinutes = merchantDespawnMinutes;
+		save();
+	}
+
+	public void setMerchantTradePriceMultiplier(double merchantTradePriceMultiplier) {
+		this.merchantTradePriceMultiplier = merchantTradePriceMultiplier;
+		save();
+	}
+
+	public void setMerchantVulnerability(boolean merchantVulnerability) {
+		this.merchantVulnerability = merchantVulnerability;
+		save();
+	}
+
+	public void setOutpostsEnabled(boolean outpostsEnabled) {
+		this.outpostsEnabled = outpostsEnabled;
+		save();
+	}
+
+	public void setSiegeIntervalMinutes(int siegeIntervalMinutes) {
+		this.siegeIntervalMinutes = siegeIntervalMinutes;
+		save();
+	}
+
+	public void setSiegeDifficultyMultiplier(double siegeDifficultyMultiplier) {
+		this.siegeDifficultyMultiplier = siegeDifficultyMultiplier;
+		save();
+	}
+
+	public void setMaxOutpostsPerPlayer(int maxOutpostsPerPlayer) {
+		this.maxOutpostsPerPlayer = maxOutpostsPerPlayer;
+		save();
+	}
+
+	public void setWaystoneMaxHealth(float waystoneMaxHealth) {
+		this.waystoneMaxHealth = waystoneMaxHealth;
+		save();
+	}
+
+	public void setSupplyRefillIntervalMinutes(int supplyRefillIntervalMinutes) {
+		this.supplyRefillIntervalMinutes = supplyRefillIntervalMinutes;
+		save();
+	}
+
+	public void setOutpostSafeZoneRadius(int outpostSafeZoneRadius) {
+		this.outpostSafeZoneRadius = outpostSafeZoneRadius;
+		save();
+	}
+
+	public void setOutpostChainDistance(int outpostChainDistance) {
+		this.outpostChainDistance = outpostChainDistance;
+		save();
+	}
+
+	public void setGauntletsEnabled(boolean gauntletsEnabled) {
+		this.gauntletsEnabled = gauntletsEnabled;
+		save();
+	}
+
+	public void setGauntletDifficultyMultiplier(double gauntletDifficultyMultiplier) {
+		this.gauntletDifficultyMultiplier = gauntletDifficultyMultiplier;
+		save();
+	}
+
+	public void setGauntletRetryCooldownMinutes(int gauntletRetryCooldownMinutes) {
+		this.gauntletRetryCooldownMinutes = gauntletRetryCooldownMinutes;
+		save();
+	}
+
+	public void setGauntletBarriers(boolean gauntletBarriers) {
+		this.gauntletBarriers = gauntletBarriers;
+		save();
+	}
+
+	public void setGauntletLootMultiplier(double gauntletLootMultiplier) {
+		this.gauntletLootMultiplier = gauntletLootMultiplier;
+		save();
+	}
+
+	public void setBenefactorEnabled(boolean benefactorEnabled) {
+		this.benefactorEnabled = benefactorEnabled;
+		save();
+	}
+
+	public void setBenefactorSpawnDelayTicks(int benefactorSpawnDelayTicks) {
+		this.benefactorSpawnDelayTicks = benefactorSpawnDelayTicks;
+		save();
+	}
+
+	public void setMobProgressionPreset(String mobProgressionPreset) {
+		this.mobProgressionPreset = mobProgressionPreset;
+		save();
+	}
+
+	public void setProgressionSpeedMultiplier(double progressionSpeedMultiplier) {
+		this.progressionSpeedMultiplier = progressionSpeedMultiplier;
+		save();
 	}
 }

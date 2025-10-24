@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.joellithgow.distance.achievements.AdvancementManager;
 import net.joellithgow.distance.artifacts.ArtifactManager;
+import net.joellithgow.distance.benefactor.BenefactorManager;
 import net.joellithgow.distance.champions.ChampionManager;
 import net.joellithgow.distance.config.DistanceConfig;
 import net.joellithgow.distance.merchants.MerchantManager;
@@ -73,6 +74,7 @@ public class GoingTheDistance implements ModInitializer {
 	private static WardingTotemHandler wardingTotemHandler;
 	private static OutpostManager outpostManager;
 	private static GauntletManager gauntletManager;
+	private static BenefactorManager benefactorManager;
 	private static int tickCounter = 0;
 
 	@Override
@@ -188,6 +190,16 @@ public class GoingTheDistance implements ModInitializer {
 			LOGGER.info("Gauntlet Encounter Arena system is DISABLED in config");
 		}
 
+		// Initialize benefactor starter loadout system
+		Path benefactorDataPath = Paths.get("config", MOD_ID, "benefactor_data");
+		benefactorManager = new BenefactorManager(benefactorDataPath);
+		if (config.isBenefactorEnabled()) {
+			LOGGER.info("Benefactor Starter Loadout system initialized!");
+			LOGGER.info("Spawn delay: {} ticks ({} seconds)", config.getBenefactorSpawnDelayTicks(), config.getBenefactorSpawnDelayTicks() / 20.0);
+		} else {
+			LOGGER.info("Benefactor Starter Loadout system is DISABLED in config");
+		}
+
 		// Initialize environmental corruption system
 		if (config.isCorruptionEnabled()) {
 			LOGGER.info("Environmental Corruption system initialized!");
@@ -245,10 +257,22 @@ public class GoingTheDistance implements ModInitializer {
 			}
 		});
 
-		// Register player disconnect event to save achievement data
+		// Register player join event for benefactor system
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			if (config.isBenefactorEnabled()) {
+				benefactorManager.onPlayerJoin(handler.getPlayer());
+			}
+		});
+
+		// Register player respawn event for achievement data and benefactor
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			// Save data periodically on respawn
 			advancementManager.savePlayerData(newPlayer.getUuid());
+
+			// Spawn benefactor loadout menu on respawn
+			if (config.isBenefactorEnabled()) {
+				benefactorManager.onPlayerRespawn(newPlayer);
+			}
 		});
 
 		// Register player disconnect to save and cleanup achievement, wave, retreat, artifact, merchant, and gauntlet data
@@ -268,6 +292,9 @@ public class GoingTheDistance implements ModInitializer {
 			}
 			if (config.isGauntletsEnabled()) {
 				gauntletManager.onPlayerDisconnect(playerUuid);
+			}
+			if (config.isBenefactorEnabled()) {
+				benefactorManager.onPlayerDisconnect(playerUuid);
 			}
 			LOGGER.debug("Saved player data for disconnecting player: {}", handler.getPlayer().getName().getString());
 		});
@@ -289,6 +316,9 @@ public class GoingTheDistance implements ModInitializer {
 			}
 			if (config.isGauntletsEnabled()) {
 				gauntletManager.saveAllPlayerData();
+			}
+			if (config.isBenefactorEnabled()) {
+				benefactorManager.saveAllPlayerData();
 			}
 			LOGGER.info("All player data saved successfully");
 		});
@@ -364,10 +394,13 @@ public class GoingTheDistance implements ModInitializer {
 				gauntletManager.tick(player, world);
 			}
 
-			// Only spawn extra mobs if far from spawn
-			if (distanceFromSpawn < 1000) {
-				continue;
+			// Tick benefactor manager for this player (starter loadout system)
+			if (config.isBenefactorEnabled()) {
+				benefactorManager.tick(player, world);
 			}
+
+			// Extra spawns happen everywhere - no safe zone!
+			// The void corruption reaches even spawn point
 
 			// Check if player is in breathing room (reduced spawning after wave)
 			boolean inBreathingRoom = waveManager.isInBreathingRoom(player.getUuid());
@@ -430,7 +463,12 @@ public class GoingTheDistance implements ModInitializer {
 						// If no squad spawned, spawn individual mob
 						if (!squadSpawned) {
 							EntityType<?> mobType = getMobTypeForDistance(distanceFromSpawn, world.random);
-							mobType.spawn(world, spawnAtPos, SpawnReason.NATURAL);
+							Entity entity = mobType.spawn(world, spawnAtPos, SpawnReason.NATURAL);
+
+							// Prevent sunlight burning for undead mobs
+							if (entity instanceof MobEntity mob) {
+								preventSunlightBurning(mob, world, distanceFromSpawn);
+							}
 						}
 					}
 				}
@@ -550,37 +588,56 @@ public class GoingTheDistance implements ModInitializer {
 
 	/**
 	 * Selects a mob type to spawn based on distance from spawn.
-	 * Different mob varieties appear at different distance tiers:
-	 * - 1000-1999: Zombies only
-	 * - 2000-2999: Zombies + Creepers
-	 * - 3000-4999: Zombies + Creepers + Skeletons
-	 * - 5000+: All hostile mobs including Spiders and Endermen
+	 * Uses configurable progression thresholds from MobProgressionPreset.
 	 *
 	 * @param distanceFromSpawn Distance from world spawn
 	 * @param random Random instance for mob selection
 	 * @return EntityType to spawn
 	 */
 	private static EntityType<?> getMobTypeForDistance(double distanceFromSpawn, net.minecraft.util.math.random.Random random) {
-		// Tier 2-3 (1000-1999 blocks): Zombies only
-		if (distanceFromSpawn < 2000) {
-			return EntityType.ZOMBIE;
+		// Get dynamic thresholds from config
+		var thresholds = config.getMobThresholds();
+
+		// Slimes only (before zombies threshold)
+		if (distanceFromSpawn < thresholds.zombies()) {
+			return EntityType.SLIME;
 		}
 
-		// Tier 4-5 (2000-2999 blocks): Zombies + Creepers
-		if (distanceFromSpawn < 3000) {
-			return random.nextFloat() < 0.5 ? EntityType.ZOMBIE : EntityType.CREEPER;
+		// Slimes + Zombies (before creepers threshold)
+		if (distanceFromSpawn < thresholds.creepers()) {
+			return random.nextFloat() < 0.5 ? EntityType.SLIME : EntityType.ZOMBIE;
 		}
 
-		// Tier 6-9 (3000-4999 blocks): Zombies + Creepers + Skeletons
-		if (distanceFromSpawn < 5000) {
+		// Slimes + Zombies + Creepers (before skeletons threshold)
+		if (distanceFromSpawn < thresholds.skeletons()) {
 			float rand = random.nextFloat();
-			if (rand < 0.4) return EntityType.ZOMBIE;
-			if (rand < 0.7) return EntityType.CREEPER;
+			if (rand < 0.35) return EntityType.SLIME;
+			if (rand < 0.7) return EntityType.ZOMBIE;
+			return EntityType.CREEPER;
+		}
+
+		// Add Skeletons (before spiders threshold)
+		if (distanceFromSpawn < thresholds.spiders()) {
+			float rand = random.nextFloat();
+			if (rand < 0.25) return EntityType.SLIME;
+			if (rand < 0.5) return EntityType.ZOMBIE;
+			if (rand < 0.75) return EntityType.CREEPER;
 			return EntityType.SKELETON;
 		}
 
-		// Tier 10+ (5000+ blocks): All hostile mobs
+		// Add Spiders (before endermen threshold)
+		if (distanceFromSpawn < thresholds.endermen()) {
+			float rand = random.nextFloat();
+			if (rand < 0.2) return EntityType.SLIME;
+			if (rand < 0.4) return EntityType.ZOMBIE;
+			if (rand < 0.6) return EntityType.CREEPER;
+			if (rand < 0.8) return EntityType.SKELETON;
+			return EntityType.SPIDER;
+		}
+
+		// All mobs + Endermen
 		float rand = random.nextFloat();
+		if (rand < 0.15) return EntityType.SLIME;
 		if (rand < 0.3) return EntityType.ZOMBIE;
 		if (rand < 0.5) return EntityType.CREEPER;
 		if (rand < 0.7) return EntityType.SKELETON;
@@ -630,6 +687,30 @@ public class GoingTheDistance implements ModInitializer {
 
 	public static GauntletManager getGauntletManager() {
 		return gauntletManager;
+	}
+
+	public static BenefactorManager getBenefactorManager() {
+		return benefactorManager;
+	}
+
+	/**
+	 * Marks undead mobs as void-touched, making them immune to sunlight.
+	 * Void-touched mobs are corrupted by the distance and no longer bound by natural laws.
+	 *
+	 * @param mob The mob to mark
+	 * @param world The world
+	 * @param distanceFromSpawn Distance from spawn
+	 */
+	private static void preventSunlightBurning(MobEntity mob, ServerWorld world, double distanceFromSpawn) {
+		// Only apply to undead mobs that burn in sunlight
+		if (mob.getType() != EntityType.ZOMBIE &&
+		    mob.getType() != EntityType.SKELETON &&
+		    mob.getType() != EntityType.STRAY) {
+			return;
+		}
+
+		// Mark mob as void-touched (enables sunlight immunity via mixin)
+		net.joellithgow.distance.voidtouched.VoidTouchedManager.markAsVoidTouched(mob);
 	}
 
 	/**

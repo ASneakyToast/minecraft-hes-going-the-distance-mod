@@ -215,6 +215,22 @@ public class PlayerAchievementData {
         return totalDistanceTraveled;
     }
 
+    public double getMaxNorthDistance() {
+        return maxNorthDistance;
+    }
+
+    public double getMaxSouthDistance() {
+        return maxSouthDistance;
+    }
+
+    public double getMaxEastDistance() {
+        return maxEastDistance;
+    }
+
+    public double getMaxWestDistance() {
+        return maxWestDistance;
+    }
+
     public boolean hasReached3000InAllDirections() {
         return maxNorthDistance >= 3000 && maxSouthDistance >= 3000 &&
                maxEastDistance >= 3000 && maxWestDistance >= 3000;
