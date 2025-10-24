@@ -46,7 +46,7 @@ public class SafeHavenManager {
 
     // Player tracking
     private final Map<UUID, BlockPos> lastKnownPositions = new HashMap<>();
-    private final Map<UUID, Set<BlockPos>> discoveredHavens = new HashMap<>();
+    private final Map<UUID, SafeHavenPlayerData> playerDiscoveryData = new HashMap<>();
     private final Map<UUID, Boolean> inSafeZone = new HashMap<>();
     private final Map<UUID, Long> lastSafeZoneMessage = new HashMap<>();
 
@@ -59,6 +59,23 @@ public class SafeHavenManager {
     public SafeHavenManager(Path dataPath) {
         this.dataPath = dataPath;
         loadData();
+    }
+
+    /**
+     * Loads discovery data for a player when they join.
+     * Called from onPlayerJoin or on first access.
+     */
+    private SafeHavenPlayerData loadPlayerData(UUID playerUuid) {
+        SafeHavenPlayerData data = SafeHavenPlayerData.load(playerUuid, dataPath);
+        playerDiscoveryData.put(playerUuid, data);
+        return data;
+    }
+
+    /**
+     * Gets or loads player discovery data.
+     */
+    private SafeHavenPlayerData getPlayerData(UUID playerUuid) {
+        return playerDiscoveryData.computeIfAbsent(playerUuid, this::loadPlayerData);
     }
 
     /**
@@ -271,10 +288,11 @@ public class SafeHavenManager {
             false
         );
 
-        // Mark as discovered
+        // Mark as discovered using persistent data
         UUID playerId = player.getUuid();
-        Set<BlockPos> discovered = discoveredHavens.computeIfAbsent(playerId, k -> new HashSet<>());
-        if (discovered.add(haven.getCenterPos())) {
+        SafeHavenPlayerData playerData = getPlayerData(playerId);
+
+        if (playerData.discoverHaven(haven.getCenterPos())) {
             // First time discovering this haven
             player.sendMessage(
                 Text.literal("§6Safe Haven Discovered!"),
@@ -283,6 +301,9 @@ public class SafeHavenManager {
 
             GoingTheDistance.LOGGER.info("Player {} discovered Safe Haven at {}",
                 player.getName().getString(), haven.getCenterPos());
+
+            // Save immediately after discovery
+            playerData.save(dataPath);
         }
 
         GoingTheDistance.LOGGER.debug("Player {} entered safe zone at {}",
@@ -411,11 +432,11 @@ public class SafeHavenManager {
         }
 
         UUID playerId = player.getUuid();
-        Set<BlockPos> discovered = discoveredHavens.getOrDefault(playerId, new HashSet<>());
+        SafeHavenPlayerData playerData = getPlayerData(playerId);
 
         for (SafeHavenData haven : havens) {
             // Skip if already discovered
-            if (discovered.contains(haven.getCenterPos())) {
+            if (playerData.hasDiscovered(haven.getCenterPos())) {
                 continue;
             }
 
@@ -468,7 +489,8 @@ public class SafeHavenManager {
      * Gets the number of discovered havens for a player.
      */
     public int getDiscoveredCount(UUID playerId) {
-        return discoveredHavens.getOrDefault(playerId, new HashSet<>()).size();
+        SafeHavenPlayerData playerData = getPlayerData(playerId);
+        return playerData.getDiscoveredCount();
     }
 
     /**
@@ -478,7 +500,15 @@ public class SafeHavenManager {
         lastKnownPositions.remove(playerId);
         inSafeZone.remove(playerId);
         lastSafeZoneMessage.remove(playerId);
-        // Keep discoveredHavens for achievement tracking
+
+        // Save player discovery data on disconnect
+        SafeHavenPlayerData playerData = playerDiscoveryData.get(playerId);
+        if (playerData != null) {
+            playerData.save(dataPath);
+        }
+
+        // Remove from memory (will reload on next join)
+        playerDiscoveryData.remove(playerId);
     }
 
     // Data persistence
@@ -488,17 +518,21 @@ public class SafeHavenManager {
     }
 
     private void loadData() {
-        // TODO: Implement JSON persistence for haven locations and player discoveries
-        // For now, havens are regenerated dynamically as players explore
-        GoingTheDistance.LOGGER.info("Safe Haven Manager initialized");
+        // Load player discovery data on server start
+        // Haven locations are NOT loaded - they regenerate deterministically
+        GoingTheDistance.LOGGER.info("Safe Haven Manager initialized (player discoveries will load on join)");
     }
 
     private void saveData() {
-        // TODO: Implement JSON persistence
-        // Not critical since havens are deterministically generated based on world seed
+        // Save all active player discovery data
+        for (SafeHavenPlayerData playerData : playerDiscoveryData.values()) {
+            playerData.save(dataPath);
+        }
     }
 
     public void saveAllPlayerData() {
         saveData();
+        GoingTheDistance.LOGGER.info("Saved Safe Haven discovery data for {} players",
+            playerDiscoveryData.size());
     }
 }
